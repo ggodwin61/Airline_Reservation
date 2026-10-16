@@ -1,0 +1,37 @@
+<%- include('partials/head', { title: booking.status === 'cancelled' ? 'Booking cancelled' : 'Booking confirmed' }) %>
+<main id="main-content" tabindex="-1" class="shell inner-page confirmation-page">
+  <div class="success-mark"><%= booking.status === 'cancelled' ? '−' : '✓' %></div><span class="eyebrow">YOUR RESERVATION</span><h1>Booking <%= booking.status %>.</h1>
+  <p class="lead"><%= booking.status === 'cancelled' ? 'This reservation was cancelled. Your booking history remains available.' : 'Your trip is on the calendar. Keep this reference handy to look up your booking.' %></p>
+  <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+  <div class="reference-box"><span>BOOKING REFERENCE</span><strong><%= booking.reference %></strong></div>
+  <div class="panel confirmation-details">
+    <h2>Trip details</h2>
+    <div class="detail-row"><span>Status</span><strong><%= booking.status === 'cancelled' ? 'Cancelled' : 'Confirmed' %></strong></div>
+    <div class="detail-row"><span>Contact</span><strong><%= booking.first_name %> <%= booking.last_name %></strong></div>
+    <div class="detail-row"><span>Flight</span><strong><%= booking.flight_no %> · <%= booking.origin %> → <%= booking.destination %></strong></div>
+    <div class="detail-row"><span>Departure (UTC)</span><strong><%= dateLabel(booking.departure) %> at <%= timeLabel(booking.departure) %></strong></div>
+    <div class="detail-row"><span>Passengers</span><strong><%= booking.passengers %></strong></div>
+    <div class="detail-row"><span>Total fare</span><strong><%= money(booking.total_cents) %></strong></div>
+    <% payments.forEach(payment => { %><div class="detail-row"><span>Payment (simulated)</span><strong><%= payment.payment_status === 'simulated_refunded' ? 'Simulated refund' : 'Simulated payment' %> · <%= money(payment.amount_cents) %></strong></div><% }) %>
+    <% if (booking.cancelled_at) { %><div class="detail-row"><span>Cancelled at (UTC)</span><strong><%= booking.cancelled_at %></strong></div><% } %>
+  </div>
+  <div class="panel confirmation-details"><h2>Passengers &amp; <%= booking.status === 'cancelled' ? 'historical seats' : 'seats' %></h2>
+    <% if (booking.status === 'cancelled') { %><p class="form-help">These were your assigned seats. They have been released.</p><% } %>
+    <% passengerDetails.forEach((passenger, n) => { %>
+      <div class="passenger-ticket"><h3>Passenger <%= n + 1 %> · <%= passenger.first_name %> <%= passenger.last_name %></h3>
+        <div class="detail-row"><span><%= booking.status === 'cancelled' ? 'Historical seat' : 'Assigned seat' %></span><strong><%= passenger.seat_number %> · <%= passenger.seat_class %></strong></div>
+        <% if (currentUser && booking.user_id === currentUser.id) { %>
+          <div class="detail-row"><span>Date of birth</span><strong><%= passenger.date_of_birth || 'Not supplied' %></strong></div>
+          <% if (passenger.gender) { %><div class="detail-row"><span>Gender</span><strong><%= passenger.gender %></strong></div><% } %>
+        <% } %>
+        <% if (!passenger.details_complete) { %><p class="form-help">Individual passenger details were not collected for this earlier or guest booking.</p><% } %>
+      </div>
+    <% }) %>
+  </div>
+  <% if (currentUser && booking.user_id === currentUser.id) { %>
+    <% if (cancelEligible) { %><a class="button cancel-button" href="/account/bookings/<%= booking.reference %>/cancel">Cancel Booking ↗</a><% } %>
+    <p><a class="text-link" href="/account">Back to account</a></p>
+  <% } %>
+  <a class="button" href="/#flights">Explore more flights ↗</a>
+</main>
+<%- include('partials/foot') %>

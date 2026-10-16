@@ -1,0 +1,51 @@
+<%- include('partials/head', { title: 'Book your flight' }) %>
+<main id="main-content" tabindex="-1" class="shell inner-page">
+  <a class="back-link" href="/#flights">← Back to flights</a>
+  <div class="page-heading"><span class="eyebrow">YOUR JOURNEY</span><h1>You're almost on your way.</h1><p>Review your flight and tell us who's traveling.</p></div>
+  <div class="booking-grid">
+    <% if (currentUser) { %>
+      <section class="panel booking-form">
+        <div class="form-head"><span class="step-number">01</span><div><h2>Passenger details</h2><p>Enter details for every passenger, then choose your seats.</p></div></div>
+        <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+        <% if (flight.seats_left < 1) { %><div class="alert" role="status">This flight is full. Please choose another flight.</div><a class="button" href="/#flights">Find another flight ↗</a><% } else { %>
+          <form class="traveler-count-form" method="get" action="/flights/<%= flight.id %>">
+            <label>Number of travelers<select name="travelers" id="passengers"><% for (let n = 1; n <= 6; n++) { %><option value="<%= n %>" <%= count === n ? 'selected' : '' %>><%= n %> traveler<%= n === 1 ? '' : 's' %></option><% } %></select></label>
+            <button class="button flight-button" type="submit">Update passenger forms</button>
+          </form>
+          <p class="form-help">Set your traveler count first, then fill in the details. Updating the count starts a new form.</p>
+          <form method="post" action="/flights/<%= flight.id %>/seats">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="passenger_count" value="<%= count %>">
+            <% passengerValues.forEach((passenger, n) => { %>
+              <fieldset class="passenger-fields"><legend>Passenger <%= n + 1 %></legend>
+                <div class="two-fields">
+                  <label>First name<input name="passenger_<%= n %>_first_name" maxlength="80" required value="<%= passenger.first_name %>"></label>
+                  <label>Last name<input name="passenger_<%= n %>_last_name" maxlength="80" required value="<%= passenger.last_name %>"></label>
+                </div>
+                <div class="two-fields">
+                  <label>Date of birth<input type="date" name="passenger_<%= n %>_date_of_birth" max="<%= today %>" min="1000-01-01" required value="<%= passenger.date_of_birth %>"></label>
+                  <label>Gender (optional)<input name="passenger_<%= n %>_gender" maxlength="40" value="<%= passenger.gender || '' %>"></label>
+                </div>
+              </fieldset>
+            <% }) %>
+            <p class="form-help">Booking contact: <%= currentUser.email %>. Use fictional passenger details for this demo.</p>
+            <button class="button full-button" type="submit">Continue to seat selection <span>↗</span></button>
+          </form>
+        <% } %>
+      </section>
+    <% } else { %>
+      <form class="panel booking-form" method="post" action="/flights/<%= flight.id %>/book">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="form-head"><span class="step-number">01</span><div><h2>Traveler details</h2><p>Guest seats are assigned automatically. <a class="text-link" href="/login">Log in</a> to enter individual passengers and choose seats.</p></div></div>
+        <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+        <div class="two-fields"><label>First name<input name="first_name" maxlength="80" autocomplete="given-name" required value="<%= values.first_name || '' %>"></label><label>Last name<input name="last_name" maxlength="80" autocomplete="family-name" required value="<%= values.last_name || '' %>"></label></div>
+        <label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required value="<%= values.email || '' %>"></label>
+        <label>Number of travelers<select name="passengers" id="passengers"><% for (let n = 1; n <= Math.min(6, flight.seats_left); n++) { %><option value="<%= n %>" <%= String(values.passengers || '1') === String(n) ? 'selected' : '' %>><%= n %> traveler<%= n === 1 ? '' : 's' %></option><% } %></select></label>
+        <div class="payment-note"><span class="payment-icon">✓</span><div><strong>Simulated payment</strong><p>No card details are collected and no money is charged.</p></div></div>
+        <button class="button full-button" type="submit" <%= flight.seats_left < 1 ? 'disabled' : '' %>>Confirm booking <span>↗</span></button>
+      </form>
+    <% } %>
+    <%- include('partials/flight-summary', { count: currentUser ? count : (/^[1-6]$/.test(String(values.passengers || 1)) ? Number(values.passengers || 1) : 1) }) %>
+  </div>
+</main>
+<%- include('partials/foot') %>

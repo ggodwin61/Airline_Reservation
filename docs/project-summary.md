@@ -1,0 +1,57 @@
+# Project summary — Northstar Air
+
+## Purpose and scope
+
+Northstar Air is a final-term classroom/demo airline reservation application. It demonstrates flight search, multi-passenger reservation integrity, customer ownership, seat selection, cancellation, and administrator maintenance using fictional data and simulated payments. A booking covers one dated departure and at most six travelers. It is not intended as a commercial airline or payment platform.
+
+## Architecture
+
+The browser receives HTML rendered by EJS templates styled with shared responsive CSS. Forms submit to Express GET/POST routes; the optional seat-map JavaScript enhances native seat dropdowns. The server authenticates through bcrypt and express-session, validates submitted data, and uses parameterized better-sqlite3 statements. Reservation and administrative services isolate transactional business operations from route rendering. Static files are served only from public/.
+
+Application records live in airline.db. Server-side session records live in a separate sessions.db. Both use SQLite WAL; application connections enable foreign keys and a busy timeout. Startup automatically handles schema versions and empty-database demo seeding. npm start loads a private .env if present.
+
+## Major features
+
+- Customer registration, login, logout, and an owned-booking account page.
+- Search and details for dated flights, with capacity and integer-cent fares.
+- Individual passenger names/birth dates, optional gender, and one manual seat per passenger.
+- Atomic booking with unique reference, passenger junctions, active seat allocations, and simulated payment.
+- Confirmation with names/seats/fare/payment; cancelled confirmations retain historical seats.
+- Confirmed POST cancellation before departure, releasing active seats while preserving history.
+- Temporary guest booking compatibility with reference/email lookup and automatic seats.
+- Administrator dashboard and validated airport, aircraft, seat, reusable-flight, dated-departure/fare, and reservation management.
+- Separate administrative cancellation with the same transactional eligibility/release logic.
+
+## Database design
+
+Schema version 2 has User, Airport, Aircraft, Seat, Flight, FlightInstance, Booking, Passenger, BookingPassenger, SeatAllocation, and Payment tables. Reusable flights define number/route/aircraft; instances define UTC departure/arrival and fare. Booking totals and simulated payment amounts preserve integer-cent snapshots.
+
+UNIQUE(flight_instance_id, seat_id) prevents duplicate active seat allocations. Allocation triggers verify booking/passenger/departure/aircraft relationships. BookingPassenger retains assigned_seat_id after allocations are released. Foreign keys use NO ACTION rather than cascading historical deletions. Capacity and immutable-history triggers complement service checks. Version 2 changes only the seat identity trigger; migration backups and data preservation are tested.
+
+## Security approach
+
+Passwords are asynchronously bcrypt-hashed at cost 12. Registration cannot set admin role. Login regenerates and saves a signed server-side session; logout destroys it. Users/roles are reloaded on each request, and password hashes never reach templates. Cookies are HttpOnly, SameSite=Lax, and Secure for HTTPS/production. Production requires a private signing secret and HTTPS; only an explicitly configured trusted proxy is honored.
+
+All state-changing forms use POST with a session-bound CSRF token. Customer details/cancellation require exact session ownership. Admin authorization covers the entire /admin router, including unknown paths and every mutation. Public guest lookup cannot retrieve account bookings. SQL values are bound parameters; dynamic identifiers come only from internal management definitions. EJS escapes displayed data.
+
+Final review added input/date/email checks, safe error pages and server diagnostics, private-file exposure checks, no-store responses, no-sniff/referrer headers, and a same-origin content security policy with framing denied. Runtime secrets, databases, sidecars, and migration backups are ignored by Git and must be omitted from submission ZIPs.
+
+## Customer workflow
+
+Register → log in → search a future departure → select traveler count → enter each passenger → choose distinct available seats → confirm transactionally → retrieve owned confirmation in Account → confirm whole-booking cancellation before departure. Availability is a snapshot until confirmation; stale seats trigger a refreshed selection page with passenger details retained.
+
+## Administrator workflow
+
+Register/promote a local development account, log in, and open Admin. Maintain airports, then aircraft/seats, reusable flights, and dated departures/fares. Review bookings using combined filters and open full admin details. Confirm cancellation through the separate admin POST route. Referenced deletions and changes to booked route/schedule/seat identity are rejected. Fare changes affect new bookings only.
+
+## Validation and usability
+
+The full suite passed 80 tests with no failures, including concurrent seat conflicts, booking/cancellation rollback, authorization, migrations, CRUD, and malformed requests. The preserved database passed integrity and foreign-key checks at version 2. A fresh source copy installed dependencies, started with newly seeded data, and ran the suite independently. Firefox desktop and mobile-responsive checks are detailed in the testing report.
+
+Forms have labels, native keyboard controls, readable errors, a shared skip link, visible focus outlines, text-based seat/status indicators, scoped table headers, and horizontally scrollable admin tables. Runtime fonts use local fallbacks for offline reliability.
+
+## Known limitations and course evidence
+
+Single-flight bookings, six travelers, no temporary holds, no partial cancellation, incomplete guest companion data, UTC-only schedules, no permanent admin-actor audit, and no admin pagination. There is no email verification, password recovery, or login rate limiting. Further browser/OS and assistive-technology testing remains prudent; responsive emulation is not a physical-device test.
+
+The project has not been evaluated by three actual users, published to GitHub, tagged alpha/beta/production, or supplied with the required Word reports, resume, and YouTube presentation. Those are separate course deliverables. No participants, ratings, publication links, or historical version evidence are fabricated here.

@@ -1,0 +1,19 @@
+<%- include('partials/head', { title: 'Cancel reservation' }) %>
+<main id="main-content" tabindex="-1" class="shell inner-page narrow-page">
+  <a class="back-link" href="/account/bookings/<%= booking.reference %>">← Keep this booking</a>
+  <div class="page-heading"><span class="eyebrow">YOUR RESERVATION</span><h1>Cancel this booking?</h1><p>All passengers on this reservation will be cancelled. Your seats will become available for other travelers.</p></div>
+  <form class="panel lookup-form" method="post" action="/account/bookings/<%= booking.reference %>/cancel">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+    <div class="detail-row"><span>Reference</span><strong><%= booking.reference %></strong></div>
+    <div class="detail-row"><span>Flight</span><strong><%= booking.flight_no %> · <%= booking.origin %> → <%= booking.destination %></strong></div>
+    <div class="detail-row"><span>Departure (UTC)</span><strong><%= dateLabel(booking.departure) %> · <%= timeLabel(booking.departure) %></strong></div>
+    <div class="detail-row"><span>Passengers</span><strong><%= booking.passengers %></strong></div>
+    <div class="detail-row"><span>Simulated refund</span><strong><%= money(booking.total_cents) %></strong></div>
+    <p class="form-help">Your booking history will remain in your account. Payment and refund are simulated; no money moves.</p>
+    <label class="confirmation-checkbox"><input type="checkbox" name="confirm_cancel" value="yes" required><span>I confirm that I want to cancel this entire booking.</span></label>
+    <button class="button full-button cancel-button" type="submit">Cancel Booking <span>↗</span></button>
+    <p><a class="text-link" href="/account/bookings/<%= booking.reference %>">Keep my booking</a></p>
+  </form>
+</main>
+<%- include('partials/foot') %>

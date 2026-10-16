@@ -1,0 +1,15 @@
+<%- include('partials/head', { title: 'Log in' }) %>
+<main id="main-content" tabindex="-1" class="shell inner-page narrow-page">
+  <span class="eyebrow">WELCOME BACK</span><h1>Log in to your account.</h1>
+  <p class="lead">Your next journey and reservation details are waiting.</p>
+  <form class="panel lookup-form" method="post" action="/login">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (registered) { %><div class="notice" role="status">Your account is ready. Log in to continue.</div><% } %>
+    <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+    <label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required value="<%= email %>"></label>
+    <label>Password<input name="password" type="password" maxlength="72" autocomplete="current-password" required></label>
+    <button class="button full-button" type="submit">Log in <span>↗</span></button>
+    <p class="form-help">New here? <a class="text-link" href="/register">Create an account</a>.</p>
+  </form>
+</main>
+<%- include('partials/foot') %>

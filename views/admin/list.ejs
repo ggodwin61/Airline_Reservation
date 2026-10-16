@@ -1,0 +1,12 @@
+<%- include('../partials/head', { title: entity.title }) %>
+<main id="main-content" tabindex="-1" class="shell inner-page">
+  <%- include('../partials/admin-nav') %>
+  <div class="page-heading"><span class="eyebrow">ADMINISTRATOR</span><h1><%= entity.title %></h1></div>
+  <div class="admin-actions"><a class="button" href="/admin/<%= key %>/new<%= key==='seats'&&aircraftId?'?aircraft_id='+aircraftId:'' %>">Create <%= entity.singular %> ↗</a></div>
+  <% if(key==='seats'){ %><form class="panel lookup-form admin-filter" method="get" action="/admin/seats"><label>Aircraft<select name="aircraft_id"><option value="">All aircraft</option><% options.aircraft.forEach(a=>{ %><option value="<%= a.id %>" <%= Number(aircraftId)===a.id?'selected':'' %>><%= a.registration_number %> · <%= a.model %></option><% }) %></select></label><button class="button" type="submit">Show seats</button></form><% } %>
+  <div class="panel admin-panel"><div class="table-scroll" tabindex="0" role="region" aria-label="<%= entity.title %>"><table class="admin-table"><thead><tr><% entity.columns.forEach(([column,label])=>{ %><th scope="col"><%= label %></th><% }) %><th scope="col">Actions</th></tr></thead><tbody>
+    <% rows.forEach(row=>{ %><tr><% entity.columns.forEach(([column])=>{ %><td><%= column==='price_cents'?money(row[column]):row[column]??'—' %></td><% }) %><td class="row-actions"><a href="/admin/<%= key %>/<%= row.id %>">View</a><a href="/admin/<%= key %>/<%= row.id %>/edit">Edit</a><a href="/admin/<%= key %>/<%= row.id %>/delete">Delete</a></td></tr><% }) %>
+    <% if(!rows.length){ %><tr><td colspan="<%= entity.columns.length+1 %>">No records found.</td></tr><% } %>
+  </tbody></table></div></div>
+</main>
+<%- include('../partials/foot') %>

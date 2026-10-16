@@ -1,0 +1,23 @@
+<%- include('partials/head', { title: 'Your account' }) %>
+<main id="main-content" tabindex="-1" class="shell inner-page">
+  <div class="page-heading"><span class="eyebrow">YOUR ACCOUNT</span><h1>Hello, <%= currentUser.first_name %>.</h1><p><%= currentUser.first_name %> <%= currentUser.last_name %> · <%= currentUser.email %></p></div>
+  <div class="section-heading"><h2>Your reservations</h2><a class="text-link" href="/#flights">Find a flight ↗</a></div>
+  <% if (!bookings.length) { %>
+    <div class="empty-state"><span>✈</span><h3>No account reservations yet</h3><p>Book a flight while logged in to see it here. Earlier guest bookings remain available through Find booking.</p><a class="button" href="/#flights">Explore flights ↗</a></div>
+  <% } else { %>
+    <div class="account-grid">
+      <% bookings.forEach(booking => { %>
+        <article class="panel account-booking">
+          <div class="account-booking-heading"><h3><%= booking.origin %> → <%= booking.destination %></h3><span class="booking-status <%= booking.status %>"><%= booking.status === 'cancelled' ? 'Cancelled' : 'Confirmed' %></span></div>
+          <div class="detail-row"><span>Reference</span><strong><%= booking.reference %></strong></div>
+          <div class="detail-row"><span>Flight</span><strong><%= booking.flight_no %></strong></div>
+          <div class="detail-row"><span>Departure (UTC)</span><strong><%= dateLabel(booking.departure) %> · <%= timeLabel(booking.departure) %></strong></div>
+          <div class="detail-row"><span>Passengers</span><strong><%= booking.passengers %></strong></div>
+          <div class="detail-row"><span>Total fare</span><strong><%= money(booking.total_cents) %></strong></div>
+          <a class="button" href="/account/bookings/<%= booking.reference %>">View reservation ↗</a>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</main>
+<%- include('partials/foot') %>

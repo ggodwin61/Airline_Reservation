@@ -1,0 +1,67 @@
+# Final testing report
+
+Review date: October 14, 2026. Developer validation; this is not the required three-user evaluation.
+
+## Automated results
+
+Final working-copy `npm test`: **80 passed, 0 failed, 0 skipped, 0 cancelled**. One redundant security-header test was consolidated into the existing private-file/header test. The pre-review application suite had 74 tests; the six additional tests address malformed search requests, safe 400/413 responses, sanitized 500 diagnostics and rollback, private-file/security headers, malformed email syntax, and manipulated guest fields.
+
+Coverage includes authentication, session expiry/rotation/persistence, CSRF, ownership and role denial, multiple passengers, invalid/duplicate/wrong-aircraft/unavailable seats, concurrent connections, full flights, transaction rollback, customer/admin cancellation, history retention, admin CRUD, fare/time validation, unique constraints and protected deletion. Fault-injection diagnostics are expected passing test evidence.
+
+## Database checks
+
+The original airline.db was retained. Final `PRAGMA integrity_check`: **ok**. `PRAGMA foreign_key_check`: **[]**, zero violations. `PRAGMA user_version`: **2**. Opening the current database twice left all application-table record checksums unchanged and created no additional migration backups. Existing pre-v1/pre-v2 backups remain stored locally. Migration and repeat-start behavior also have automated regression coverage. No schema migration was added in this review.
+
+## Real-browser validation
+
+Firefox 157.0.1 on macOS was operated through native UI. Desktop screenshots/accessibility trees and responsive emulation at **390 × 844, DPR 2** were inspected. Browser data used an isolated temporary application/session database, not the retained airline.db.
+
+| Workflow | Observed result |
+| --- | --- |
+| Home/search | JFK–LAX date search submitted and future flight selected |
+| Registration/login/account | Fictional customer registered, logged in and reached Account |
+| Passenger entry | Two distinct names and birth dates accepted |
+| Seat selection | 1A selected by mouse and 1B by keyboard Tab/Space; distinct assignments visible |
+| Confirmation | Both names/seats, unique reference and $578 total displayed |
+| Customer cancellation | Confirmation checkbox/POST succeeded; cancelled booking retained passengers/seats |
+| Admin dashboard | Counts, recent bookings and upcoming departures displayed |
+| Mobile airport management | Create/edit succeeded; deletion confirmation inspected |
+| Admin booking management | Guest/email filter and booking detail displayed; admin cancellation retained history and released allocation |
+| Mobile readability | Account, passenger form, dashboard, airport form, cancellation and booking tables inspected; keyboard horizontal table scrolling worked |
+
+Aircraft, seat, reusable-flight and departure CRUD are covered by automated HTTP/service tests but their mutations were not all repeated in the real browser. Airport permanent deletion was left at confirmation: the computer-use policy requires action-time confirmation before irreversible deletion; the requested confirmation was not received. Actual deletion/protected deletion are covered by automated isolated tests.
+
+Firefox later became unavailable to the native control tool (`cgWindowNotFound`), preventing further interactive validation. The final CSP and server-side validation changes passed the full middleware suite; a browser smoke test after restarting the final server remains required. Responsive emulation is not physical-device testing. No Chrome/Safari, screen-reader, full browser accessibility audit or three-user results are claimed.
+
+## Accessibility and usability
+
+Reviewed visible control labels, passenger fieldsets, heading hierarchy, meaningful actions, native keyboard inputs, textual seat availability/selection and booking statuses. Added a skip link and focusable main destination, visible focus outlines, table column scopes, wrapping for long references/cells and narrow layouts, reduced-motion support and larger navigation targets. Focusable horizontal table regions allow keyboard scrolling. Seat dropdowns remain usable without JavaScript. Removed remote font loading so the demo works without runtime internet access. Manual review is not WCAG certification.
+
+## Error handling and security
+
+400 handles invalid input/paths, 403 unauthorized administration/invalid CSRF, 404 missing or unowned records, 409 stale availability, 413 oversized forms, and 500 unexpected faults. Friendly pages hide SQL details and traces. Server diagnostics log method/route and safe error codes/location without submitted bodies, secrets or internal error messages.
+
+Every state-changing form passes session-bound CSRF checks. Login regenerates the session; logout destroys it. Cookies are HttpOnly/SameSite=Lax, Secure in production, with persistent server-side SQLite storage. Production requires a private secret of at least 32 bytes and HTTPS; proxy trust is explicit. Admin middleware covers the /admin router. Customer ownership is checked separately from admin routes; guest lookup excludes account bookings. Password hashes are never template data. SQL values are parameterized; dynamic identifiers come from fixed internal definitions.
+
+CSP limits scripts/styles/forms to self and blocks framing/objects/base URLs. Additional headers include no-store, nosniff and same-origin referrer policy. Only public/ is static. Ignore rules cover .env variants, SQLite files/sidecars/backups, dependencies and debug logs; .env.example remains included. A temporary Git repository verified ignore patterns, since this workspace has no Git history. No fresh online vulnerability-audit result is claimed.
+
+## Reproducibility
+
+A source copy excluding secrets/databases/node_modules installed all **121 packages** from the lockfile using a local registry cache (`npm ci --offline --no-audit --no-fund --cache ./npm-cache`); `npm install` also succeeded. This host used Node 25.8.1/npm 11.21.0. Native modules loaded, startup seeded a new version-2 database with 160 departures, and development admin promotion succeeded. Both the final working source and clean copy passed all 80 tests after consolidation of one redundant header test. README requires Node 22.9+ for built-in optional .env loading. Other operating systems/native build environments still require independent setup verification.
+
+## Files changed
+
+- Runtime/configuration: server.js, auth.js, reservations.js, request-validation.js, package.json, package-lock.json, .env.example, .gitignore.
+- UI: public/style.css; views/partials/head.ejs; views/account.ejs, admin.ejs, book.ejs, cancel-booking.ejs, confirmation.ejs, error.ejs, home.ejs, login.ejs, manage.ejs, register.ejs, seats.ejs; views/admin/booking-detail.ejs, bookings.ejs, confirm.ejs, form.ejs, list.ejs, message.ejs, record.ejs.
+- Tests: test/final-review.test.js, test/customer-booking.test.js.
+- Documentation: README.md; docs/project-summary.md, testing-report.md, user-guide.md, authentication.md, admin-guide.md, customer-booking-flow.md.
+
+No database/schema change, customer redesign or major feature was introduced. Runtime test configuration and logs were kept outside the deliverable or removed; original databases/backups were preserved. There is no Git repository, so the file manifest records this review rather than a verifiable Git diff.
+
+## Remaining limitations
+
+One flight per booking, six passengers, no holds/partial cancellation, incomplete guest companion information, UTC schedules, no admin pagination/permanent actor audit, no email verification/password recovery/login rate limiting. HTTPS deployment, browser compatibility, assistive technologies, and public deployment monitoring need separate validation. Final Word reports, three actual participant evaluations, Git tags/repository, resume and video are separate course deliverables; none were fabricated or published here.
+
+## Schedule extension follow-up
+
+The retained project database was backed up outside the project and extended through December 31, 2026: 320 departures added, 480 total. Existing departures and booking records were preserved. Schema remains 2, integrity is `ok`, and foreign-key violations remain zero. A regression test verifies cadence, fare/duration preservation, end-date coverage, and idempotence. Fresh demo databases now seed through year end with at least 30 days of future flights. The full suite after this change passed 81 tests.

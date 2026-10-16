@@ -1,0 +1,47 @@
+<%- include('partials/head', { title: 'Find your next horizon' }) %>
+<main id="main-content" tabindex="-1">
+  <section class="hero">
+    <div class="shell hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow light">THE SKY IS CALLING</span>
+        <h1>Every journey<br>starts <em>somewhere.</em></h1>
+        <p>Discover your next destination with simple booking and fares you can see upfront.</p>
+      </div>
+      <div class="hero-graphic" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><span class="hero-star">✦</span><span class="hero-plane">✈</span></div>
+    </div>
+  </section>
+
+  <section class="search-wrap shell" aria-label="Search flights">
+    <form class="search-card" method="get" action="/#flights">
+      <div class="search-title"><span class="eyebrow">LET'S GO PLACES</span><h2>Find a flight</h2></div>
+      <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+      <div class="search-fields">
+        <label>From<select name="from"><option value="">Any airport</option><% Object.entries(airports).forEach(([code, city]) => { %><option value="<%= code %>" <%= from === code ? 'selected' : '' %>><%= city %> (<%= code %>)</option><% }) %></select></label>
+        <span class="swap-icon" aria-hidden="true">⇄</span>
+        <label>To<select name="to"><option value="">Any airport</option><% Object.entries(airports).forEach(([code, city]) => { %><option value="<%= code %>" <%= to === code ? 'selected' : '' %>><%= city %> (<%= code %>)</option><% }) %></select></label>
+        <label>Departure date<input type="date" name="date" min="<%= today %>" value="<%= date %>"></label>
+        <button class="button search-button" type="submit">Search flights <span>↗</span></button>
+      </div>
+    </form>
+  </section>
+
+  <section id="flights" class="shell flights-section">
+    <div class="section-heading"><div><span class="eyebrow">READY FOR TAKEOFF</span><h2><%= searched ? 'Search results' : 'Upcoming flights' %></h2></div><p><%= flights.length %> flight<%= flights.length === 1 ? '' : 's' %> available</p></div>
+    <% if (flights.length) { %>
+      <div class="flight-list">
+        <% flights.forEach(flight => { %>
+          <article class="flight-card">
+            <div class="flight-date"><span class="date-icon">✦</span><div><strong><%= dateLabel(flight.departure) %></strong><small>Northstar Air · <%= flight.flight_no %></small></div></div>
+            <div class="flight-route"><div><strong><%= timeLabel(flight.departure) %></strong><span><%= flight.origin %></span><small><%= airports[flight.origin] %></small></div><div class="route-line"><span>✈</span></div><div><strong><%= timeLabel(flight.arrival) %></strong><span><%= flight.destination %></span><small><%= airports[flight.destination] %></small></div></div>
+            <div class="flight-price"><small>From / traveler</small><strong><%= money(flight.price_cents) %></strong><span><%= flight.seats_left %> seats left</span></div>
+            <a class="button flight-button" href="/flights/<%= flight.id %>">Select flight ↗</a>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-state"><span>✈</span><h3>No flights found</h3><p>Try a different route or travel date.</p><a class="button" href="/#flights">Clear search</a></div>
+    <% } %>
+  </section>
+  <section class="reassurance"><div class="shell reassurance-grid"><div><span>01 /</span><h3>Explore routes</h3><p>Search available flights across our sample destinations.</p></div><div><span>02 /</span><h3>Book in minutes</h3><p>Enter passenger details, then choose your seats.</p></div><div><span>03 /</span><h3>Keep the details</h3><p>Save your confirmation reference for easy lookup.</p></div></div></section>
+</main>
+<%- include('partials/foot') %>

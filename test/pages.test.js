@@ -1,0 +1,31 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { openDatabase } = require('../database');
+const { SQLiteSessionStore } = require('../session-store');
+const { createApp } = require('../server');
+const { createClient, token } = require('../test-support/http');
+
+test('existing search, booking, lookup and confirmation work through the full middleware pipeline', async t => {
+  const db = openDatabase(':memory:');
+  const store = new SQLiteSessionStore(':memory:');
+  t.after(() => { store.close();db.close(); });
+  const client = createClient(createApp({db,sessionStore:store}));
+  const instance = db.prepare('SELECT id FROM flight_instances ORDER BY id LIMIT 1').get().id;
+  assert.match((await client.get('/')).html,/Upcoming flights/);
+  assert.match((await client.get('/?from=XXX')).html,/No flights found/);
+  let page = await client.get(`/flights/${instance}`);
+  assert.match(page.html,/Traveler details/);
+  assert.equal((await client.get('/flights/999999')).status,404);
+  assert.equal((await client.post(`/flights/${instance}/book`,{_csrf:token(page)})).status,400);
+  const result = await client.post(`/flights/${instance}/book`,{_csrf:token(page),first_name:'Demo',last_name:'Traveler',email:'demo@example.com',passengers:'2'});
+  assert.equal(result.status,303);
+  const url = new URL(result.headers.location,'http://example.test');
+  const reference = url.pathname.split('/')[2];
+  const confirmation = await client.get(url.pathname+url.search);
+  assert.match(confirmation.html,/Booking confirmed/);assert.match(confirmation.html,/\$578\.00/);
+  page = await client.get('/manage');
+  assert.match(page.html,/Find your booking/);
+  assert.equal((await client.post('/manage',{_csrf:token(page),reference,email:'demo@example.com'})).status,303);
+  assert.equal((await client.post('/manage',{_csrf:token(page),reference,email:'wrong@example.com'})).status,404);
+  assert.equal((await client.get(`/booking/${reference}?email=wrong@example.com`)).status,404);
+});

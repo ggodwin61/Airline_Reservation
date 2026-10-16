@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10283a">
+  <title><%= title %> · Northstar Air</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell nav">
+      <a class="brand" href="/" aria-label="Northstar Air home"><span class="brand-mark">✦</span><span>NORTHSTAR<span class="brand-light">AIR</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#flights">Explore flights</a><a href="/manage">Find booking</a>
+        <% if (currentUser) { %>
+          <a href="/account">Account</a>
+          <% if (currentUser.role === 'admin') { %><a href="/admin">Admin</a><% } %>
+          <form class="nav-logout" method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Logout</button></form>
+        <% } else { %><a href="/login">Login</a><a href="/register">Register</a><% } %>
+      </nav>
+    </div>
+  </header>

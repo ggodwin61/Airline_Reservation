@@ -1,0 +1,14 @@
+<aside class="panel summary">
+  <span class="eyebrow">FLIGHT SUMMARY</span>
+  <div class="summary-route"><div><strong><%= flight.origin %></strong><small><%= airports[flight.origin] %></small></div><span>✈</span><div><strong><%= flight.destination %></strong><small><%= airports[flight.destination] %></small></div></div>
+  <div class="summary-info">
+    <div><span>Date</span><strong><%= dateLabel(flight.departure) %></strong></div>
+    <div><span>Departure (UTC)</span><strong><%= timeLabel(flight.departure) %></strong></div>
+    <div><span>Arrival (UTC)</span><strong><%= timeLabel(flight.arrival) %></strong></div>
+    <div><span>Flight</span><strong><%= flight.flight_no %></strong></div>
+    <div><span>Seats available</span><strong><%= flight.seats_left %></strong></div>
+    <div><span>Fare per passenger</span><strong><%= money(flight.price_cents) %></strong></div>
+  </div>
+  <div class="summary-total"><span><%= count %> passenger<%= count === 1 ? '' : 's' %> · Total fare</span><strong><%= money(flight.price_cents * count) %></strong></div>
+  <p class="summary-fine">Payment is simulated. No money is charged.</p>
+</aside>

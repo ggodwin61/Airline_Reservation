@@ -1,0 +1,18 @@
+<%- include('../partials/head', { title: (id===null?'Create ':'Edit ')+entity.singular }) %>
+<main id="main-content" tabindex="-1" class="shell inner-page">
+  <%- include('../partials/admin-nav') %>
+  <div class="admin-form-page"><div class="page-heading"><span class="eyebrow">ADMINISTRATOR</span><h1><%= id===null?'Create':'Edit' %> <%= entity.singular %></h1></div>
+  <form class="panel lookup-form" method="post" action="<%= action %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if(error){ %><div class="alert" role="alert"><%= error %></div><% } %>
+    <% if(key==='departures'){ %><p class="form-help">All times are UTC. Enter fare in whole cents: 28900 means $289.00. Existing booked totals stay unchanged. A booked departure's flight and schedule are protected.</p><% } %>
+    <% if(key==='seats'){ %><p class="form-help">A seat cannot move between aircraft. Seat number and class cannot change once the seat appears in booking history.</p><% } %>
+    <% entity.fields.forEach(f=>{ %><label><%= f.label %><% if(f.optional){ %> (optional)<% } %>
+      <% if(f.type==='select'){ const choices=f.name==='seat_class'?options.seat_class:f.name==='flight_id'?options.flights:f.name==='aircraft_id'?options.aircraft:options.airports; %>
+        <select name="<%= f.name %>" required><option value="">Choose <%= f.label.toLowerCase() %></option><% choices.forEach(choice=>{ const label=choice.label||choice.flight_no||choice.registration_number||choice.code; %><option value="<%= choice.id %>" <%= String(values[f.name])===String(choice.id)?'selected':'' %>><%= label %></option><% }) %></select>
+      <% }else{ %><input type="<%= f.type %>" name="<%= f.name %>" <%= f.optional?'':'required' %> <%= f.type==='number'?'step=1 min='+(f.min??1):f.type==='text'?'maxlength=120':'' %> value="<%= typeof values[f.name]==='string'||typeof values[f.name]==='number'?values[f.name]:'' %>"><% } %>
+    </label><% }) %>
+    <button class="button full-button" type="submit">Save <%= entity.singular %> <span>↗</span></button><p><a class="text-link" href="/admin/<%= key %>">Back to list</a></p>
+  </form></div>
+</main>
+<%- include('../partials/foot') %>
