@@ -1,0 +1,36 @@
+<% if (cabin) { %>
+  <section class="cabin-map" aria-label="Aircraft cabin seat map" aria-describedby="cabin-description">
+    <div class="cabin-heading"><span class="eyebrow">CABIN VIEW</span><strong><%= cabin.description %> seating</strong></div>
+    <% if (cabin.configured) { %>
+      <h3><%= cabin.name %></h3>
+      <p id="cabin-description" class="form-help">Published seat arrangement shown as a schematic. Front at the top. <a class="text-link" href="<%= cabin.source_url %>" target="_blank" rel="noopener noreferrer">Airline source (new tab)</a> · Checked <%= cabin.checked_on %>. Exits, facilities and exact seat geometry are omitted.</p>
+    <% } else { %>
+      <p id="cabin-description" class="form-help">Simulated cabin based on this flight’s seat labels. The front of the aircraft is at the top. Row numbers run down the center aisle.</p>
+    <% } %>
+    <div class="cabin-scroll" tabindex="0" role="region" aria-label="Scrollable cabin seat map">
+      <div class="aircraft-cabin <%= cabin.configured ? 'widebody-cabin' : 'cabin-width-'+cabin.letters.length %>">
+        <div class="cabin-nose" aria-hidden="true"><span class="cockpit-window"></span><span class="cockpit-window"></span></div>
+        <div class="cabin-direction" aria-hidden="true">↑ FRONT OF AIRCRAFT</div>
+        <% cabin.sections.forEach(section => { %>
+          <section class="cabin-section" aria-label="<%= section.name %>">
+            <h3 class="cabin-section-name"><%= section.name %><span><%= section.description %></span></h3>
+            <% section.rows.forEach(row => { %>
+              <div class="cabin-block-row blocks-<%= section.widths.join('-') %>" role="group" aria-label="<%= section.name %>, Row <%= row.number %>">
+                <% row.blocks.forEach((block,index) => { %>
+                  <% if(index>0){ %><span class="cabin-aisle" aria-hidden="true"><%= row.number %></span><% } %>
+                  <div class="cabin-seat-block block-width-<%= section.widths[index] %>">
+                    <% block.forEach(seat => { %><% if(seat){ %><%- include('cabin-seat', { seat }) %><% }else{ %><span class="cabin-empty" aria-hidden="true"></span><% } %><% }) %>
+                  </div>
+                <% }) %>
+              </div>
+            <% }) %>
+          </section>
+        <% }) %>
+        <div class="cabin-tail" aria-hidden="true">REAR OF AIRCRAFT</div>
+      </div>
+    </div>
+  </section>
+<% } else { %>
+  <p class="form-help">A verified cabin schematic is unavailable for this seat inventory. Choose from the available seats below.</p>
+  <div class="seat-grid" role="group" aria-label="Aircraft seats"><% seats.forEach(seat => { %><%- include('cabin-seat', { seat }) %><% }) %></div>
+<% } %>

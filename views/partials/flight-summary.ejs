@@ -6,9 +6,11 @@
     <div><span>Departure (UTC)</span><strong><%= timeLabel(flight.departure) %></strong></div>
     <div><span>Arrival (UTC)</span><strong><%= timeLabel(flight.arrival) %></strong></div>
     <div><span>Flight</span><strong><%= flight.flight_no %></strong></div>
+    <div><span>Aircraft</span><strong><%= flight.aircraft_model || 'Demo aircraft' %></strong></div>
     <div><span>Seats available</span><strong><%= flight.seats_left %></strong></div>
-    <div><span>Fare per passenger</span><strong><%= money(flight.price_cents) %></strong></div>
+    <div><span>Economy base fare</span><strong><%= money(flight.price_cents) %></strong></div>
   </div>
-  <div class="summary-total"><span><%= count %> passenger<%= count === 1 ? '' : 's' %> · Total fare</span><strong><%= money(flight.price_cents * count) %></strong></div>
+  <div class="summary-total"><span><%= count %> passenger<%= count === 1 ? '' : 's' %> · Economy estimate</span><strong><%= money(flight.price_cents * count) %></strong></div>
+  <p class="summary-fine">Other cabins cost more. Your selected-seat total appears before confirmation.</p>
   <p class="summary-fine">Payment is simulated. No money is charged.</p>
 </aside>

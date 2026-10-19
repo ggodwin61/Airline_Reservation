@@ -45,15 +45,15 @@ function createAdminService(db) {
   function definition(key) {
     const value=entities[key];if(!value) throw new AdminError('Section not found.',404);return value;
   }
-  function get(key,id) {
+  async function get(key,id) {
     const config=definition(key);
-    const row=db.prepare(`SELECT * FROM ${config.table} WHERE id=?`).get(id);
+    const row=(await db.prepare(`SELECT * FROM ${config.table} WHERE id=?`).get(id));
     if(!row) throw new AdminError('Record not found.',404);return row;
   }
-  function hasBookingForFlight(id) {
-    return Boolean(db.prepare('SELECT b.id FROM bookings b JOIN flight_instances fi ON fi.id=b.flight_instance_id WHERE fi.flight_id=? LIMIT 1').get(id));
+  async function hasBookingForFlight(id) {
+    return Boolean((await db.prepare('SELECT b.id FROM bookings b JOIN flight_instances fi ON fi.id=b.flight_instance_id WHERE fi.flight_id=? LIMIT 1').get(id)));
   }
-  function validate(key,input) {
+  async function validate(key,input) {
     const config=definition(key);const values={};
     for(const f of config.fields) {
       if(f.type==='number'||(f.type==='select'&&f.name!=='seat_class')) values[f.name]=integer(input[f.name],f.label,f.min??1);
@@ -77,87 +77,97 @@ function createAdminService(db) {
     }
     if(key==='departures'&&values.arrival<=values.departure) throw new AdminError('Arrival must be after departure.');
     const references={aircraft_id:'aircraft',origin_airport_id:'airports',destination_airport_id:'airports',flight_id:'flights'};
-    for(const [column,table] of Object.entries(references)) if(values[column]!==undefined&&!db.prepare(`SELECT id FROM ${table} WHERE id=?`).get(values[column])) throw new AdminError('Choose an existing airport, aircraft or flight.');
+    for(const [column,table] of Object.entries(references)) if(values[column]!==undefined&&!(await db.prepare(`SELECT id FROM ${table} WHERE id=?`).get(values[column]))) throw new AdminError('Choose an existing airport, aircraft or flight.');
     return values;
   }
   function translate(error,key) {
     if(error instanceof AdminError) return error;
-    if(error.code==='SQLITE_CONSTRAINT_UNIQUE') return new AdminError({airports:'Airport code already exists.',aircraft:'Aircraft registration already exists.',seats:'Seat number already exists for this aircraft.',flights:'Flight number already exists.',departures:'This flight already has a departure at that time.'}[key],409);
-    if(error.code==='SQLITE_CONSTRAINT_FOREIGNKEY') return new AdminError('This record is referenced by other records and cannot be deleted or changed.',409);
-    if(error.code==='SQLITE_CONSTRAINT_TRIGGER') return new AdminError('This change would violate aircraft capacity or booking-history safeguards.',409);
+    if(error.code==='ER_DUP_ENTRY') return new AdminError({airports:'Airport code already exists.',aircraft:'Aircraft registration already exists.',seats:'Seat number already exists for this aircraft.',flights:'Flight number already exists.',departures:'This flight already has a departure at that time.'}[key],409);
+    if(['ER_ROW_IS_REFERENCED_2','ER_NO_REFERENCED_ROW_2'].includes(error.code)) return new AdminError('This record is referenced by other records and cannot be deleted or changed.',409);
+    if(['ER_SIGNAL_EXCEPTION','ER_CHECK_CONSTRAINT_VIOLATED'].includes(error.code)) return new AdminError('This change would violate aircraft capacity or booking-history safeguards.',409);
     throw error;
   }
-  function safeWrite(key,operation) {
-    try{return db.transaction(operation).immediate();}catch(error){throw translate(error,key);}
+  async function safeWrite(key,operation) {
+    try{return (await db.transaction(operation).immediate());}catch(error){throw translate(error,key);}
   }
   return {
     get,
-    options() {
+    async options() {
       return {
-        airports:db.prepare('SELECT id,code,name FROM airports ORDER BY code').all(),
-        aircraft:db.prepare('SELECT id,model,registration_number FROM aircraft ORDER BY registration_number').all(),
-        flights:db.prepare('SELECT id,flight_no FROM flights ORDER BY flight_no').all(),
+        airports:(await db.prepare('SELECT id,code,name FROM airports ORDER BY code').all()),
+        aircraft:(await db.prepare('SELECT id,model,registration_number FROM aircraft ORDER BY registration_number').all()),
+        flights:(await db.prepare('SELECT id,flight_no FROM flights ORDER BY flight_no').all()),
         seat_class:['economy','business','first'].map(value=>({id:value,label:value}))
       };
     },
-    list(key,aircraftId=null) {
+    async list(key,aircraftId=null) {
       definition(key);
-      if(key==='seats') return db.prepare(`SELECT s.*,a.registration_number FROM seats s JOIN aircraft a ON a.id=s.aircraft_id
-        WHERE (? IS NULL OR s.aircraft_id=?) ORDER BY a.registration_number,s.id`).all(aircraftId,aircraftId);
+      if(key==='seats') return (await db.prepare(`SELECT s.*,a.registration_number FROM seats s JOIN aircraft a ON a.id=s.aircraft_id
+        WHERE (? IS NULL OR s.aircraft_id=?) ORDER BY a.registration_number,s.id`).all(aircraftId,aircraftId));
       if(key==='flights'||key==='departures') {
         const select=key==='flights'?'f.*':'fi.*';
         const from=key==='flights'?'flights f':'flight_instances fi JOIN flights f ON f.id=fi.flight_id';
-        return db.prepare(`SELECT ${select},f.flight_no,o.code AS origin,d.code AS destination,a.registration_number
+        return (await db.prepare(`SELECT ${select},f.flight_no,o.code AS origin,d.code AS destination,a.registration_number
           FROM ${from} JOIN airports o ON o.id=f.origin_airport_id JOIN airports d ON d.id=f.destination_airport_id
-          JOIN aircraft a ON a.id=f.aircraft_id ORDER BY ${key==='departures'?'fi.departure DESC':'f.flight_no'}`).all();
+          JOIN aircraft a ON a.id=f.aircraft_id ORDER BY ${key==='departures'?'fi.departure DESC':'f.flight_no'}`).all());
       }
-      return db.prepare(`SELECT * FROM ${entities[key].table} ORDER BY id DESC`).all();
+      return (await db.prepare(`SELECT * FROM ${entities[key].table} ORDER BY id DESC`).all());
     },
-    save(key,input,id=null) {
-      return safeWrite(key,()=>{
-        const config=definition(key);const values=validate(key,input);const previous=id===null?null:get(key,id);
+    async save(key,input,id=null) {
+      return (await safeWrite(key,async ()=>{
+        const config=definition(key);const values=(await validate(key,input));const previous=id===null?null:(await get(key,id));
+        if(key==='seats' && await db.prepare('SELECT aircraft_id FROM aircraft_cabins WHERE aircraft_id=?').get(values.aircraft_id)) throw new AdminError('Seats in an imported configuration are fixed. Import a new aircraft to use a different layout.',409);
+        if(key==='aircraft' && previous) {
+          const profile=await db.prepare('SELECT layout_json FROM aircraft_cabins WHERE aircraft_id=?').get(id);
+          if(profile) {
+            const layout=JSON.parse(profile.layout_json);
+            if(values.model!==layout.model || values.seat_capacity!==layout.capacity) throw new AdminError('The model and capacity are fixed by the imported configuration. Import another aircraft for a different layout.',409);
+          }
+        }
         if(previous) {
-          if(key==='airports'&&values.code!==previous.code&&db.prepare(`SELECT b.id FROM bookings b JOIN flight_instances fi ON fi.id=b.flight_instance_id
-            JOIN flights f ON f.id=fi.flight_id WHERE f.origin_airport_id=? OR f.destination_airport_id=? LIMIT 1`).get(id,id)) throw new AdminError('Airport code cannot change when booking history uses it.',409);
-          if(key==='flights'&&hasBookingForFlight(id)&&['flight_no','origin_airport_id','destination_airport_id','aircraft_id'].some(column=>values[column]!==previous[column])) throw new AdminError('A flight with booking history cannot change number, route or aircraft.',409);
-          if(key==='departures'&&db.prepare('SELECT id FROM bookings WHERE flight_instance_id=? LIMIT 1').get(id)&&['flight_id','departure','arrival'].some(column=>values[column]!==previous[column])) throw new AdminError('A departure with booking history cannot change flight or schedule. You may update its fare.',409);
+          if(key==='airports'&&values.code!==previous.code&&(await db.prepare(`SELECT b.id FROM bookings b JOIN flight_instances fi ON fi.id=b.flight_instance_id
+            JOIN flights f ON f.id=fi.flight_id WHERE f.origin_airport_id=? OR f.destination_airport_id=? LIMIT 1`).get(id,id))) throw new AdminError('Airport code cannot change when booking history uses it.',409);
+          if(key==='flights'&&(await hasBookingForFlight(id))&&['flight_no','origin_airport_id','destination_airport_id','aircraft_id'].some(column=>values[column]!==previous[column])) throw new AdminError('A flight with booking history cannot change number, route or aircraft.',409);
+          if(key==='departures'&&(await db.prepare('SELECT id FROM bookings WHERE flight_instance_id=? LIMIT 1').get(id))&&['flight_id','departure','arrival'].some(column=>values[column]!==previous[column])) throw new AdminError('A departure with booking history cannot change flight or schedule. You may update its fare.',409);
           if(key==='seats'&&values.aircraft_id!==previous.aircraft_id) throw new AdminError('Seats cannot move between aircraft.',409);
         }
         const columns=config.fields.map(f=>f.name);
         if(previous) {
-          db.prepare(`UPDATE ${config.table} SET ${columns.map(column=>`${column}=?`).join(',')} WHERE id=?`).run(...columns.map(column=>values[column]),id);
+          (await db.prepare(`UPDATE ${config.table} SET ${columns.map(column=>`${column}=?`).join(',')} WHERE id=?`).run(...columns.map(column=>values[column]),id));
           return id;
         }
-        return Number(db.prepare(`INSERT INTO ${config.table}(${columns.join(',')}) VALUES (${columns.map(()=>'?').join(',')})`).run(...columns.map(column=>values[column])).lastInsertRowid);
-      });
+        return Number((await db.prepare(`INSERT INTO ${config.table}(${columns.join(',')}) VALUES (${columns.map(()=>'?').join(',')})`).run(...columns.map(column=>values[column]))).lastInsertRowid);
+      }));
     },
-    remove(key,id) {
-      return safeWrite(key,()=>{get(key,id);db.prepare(`DELETE FROM ${definition(key).table} WHERE id=?`).run(id);});
+    async remove(key,id) {
+      return (await safeWrite(key,async ()=>{const row=await get(key,id);
+        if(key==='seats' && await db.prepare('SELECT aircraft_id FROM aircraft_cabins WHERE aircraft_id=?').get(row.aircraft_id)) throw new AdminError('Seats in an imported configuration cannot be deleted individually.',409);
+        (await db.prepare(`DELETE FROM ${definition(key).table} WHERE id=?`).run(id));}));
     },
-    bookings(filters={}) {
+    async bookings(filters={}) {
       const reference=typeof filters.reference==='string'?filters.reference.trim().toUpperCase():'';
       const customer=typeof filters.customer==='string'?filters.customer.trim():'';
       const flight=typeof filters.flight==='string'?normalizeFlight(filters.flight):'';
       const status=typeof filters.status==='string'?filters.status:'';
       if(status&&!['confirmed','cancelled'].includes(status)) throw new AdminError('Choose a valid booking status.');
-      return db.prepare(`${bookingSelect} WHERE (?='' OR instr(upper(b.reference),?)>0)
-        AND (?='' OR instr(lower(b.email),lower(?))>0 OR instr(lower(b.first_name||' '||b.last_name),lower(?))>0
-          OR instr(lower(COALESCE(u.email,'')),lower(?))>0 OR instr(lower(COALESCE(u.first_name||' '||u.last_name,'')),lower(?))>0)
+      return (await db.prepare(`${bookingSelect} WHERE (?='' OR instr(upper(b.reference),?)>0)
+        AND (?='' OR instr(lower(b.email),lower(?))>0 OR instr(lower(CONCAT(b.first_name,' ',b.last_name)),lower(?))>0
+          OR instr(lower(COALESCE(u.email,'')),lower(?))>0 OR instr(lower(COALESCE(CONCAT(u.first_name,' ',u.last_name),'')),lower(?))>0)
         AND (?='' OR instr(upper(f.flight_no),?)>0) AND (?='' OR b.status=?) ORDER BY b.created_at DESC,b.id DESC`)
-        .all(reference,reference,customer,customer,customer,customer,customer,flight,flight,status,status);
+        .all(reference,reference,customer,customer,customer,customer,customer,flight,flight,status,status));
     },
-    booking(reference) {
-      const row=db.prepare(`${bookingSelect} WHERE b.reference=?`).get(reference);
+    async booking(reference) {
+      const row=(await db.prepare(`${bookingSelect} WHERE b.reference=?`).get(reference));
       if(!row) throw new AdminError('Booking not found.',404);return row;
     },
-    dashboard() {
+    async dashboard() {
       const counts={};
-      for(const table of ['users','airports','aircraft','seats','flights','flight_instances']) counts[table]=db.prepare(`SELECT count(*) count FROM ${table}`).get().count;
-      for(const status of ['confirmed','cancelled']) counts[status]=db.prepare('SELECT count(*) count FROM bookings WHERE status=?').get(status).count;
-      return {counts,recent:db.prepare(`${bookingSelect} ORDER BY b.created_at DESC,b.id DESC LIMIT 10`).all(),
-        upcoming:db.prepare(`SELECT fi.*,f.flight_no,o.code AS origin,d.code AS destination FROM flight_instances fi
+      for(const table of ['users','airports','aircraft','seats','flights','flight_instances']) counts[table]=(await db.prepare(`SELECT count(*) count FROM ${table}`).get()).count;
+      for(const status of ['confirmed','cancelled']) counts[status]=(await db.prepare('SELECT count(*) count FROM bookings WHERE status=?').get(status)).count;
+      return {counts,recent:(await db.prepare(`${bookingSelect} ORDER BY b.created_at DESC,b.id DESC LIMIT 10`).all()),
+        upcoming:(await db.prepare(`SELECT fi.*,f.flight_no,o.code AS origin,d.code AS destination FROM flight_instances fi
           JOIN flights f ON f.id=fi.flight_id JOIN airports o ON o.id=f.origin_airport_id JOIN airports d ON d.id=f.destination_airport_id
-          WHERE fi.departure>? ORDER BY fi.departure LIMIT 10`).all(new Date().toISOString().slice(0,16))};
+          WHERE fi.departure>? ORDER BY fi.departure LIMIT 10`).all(new Date().toISOString().slice(0,16)))};
     }
   };
 }

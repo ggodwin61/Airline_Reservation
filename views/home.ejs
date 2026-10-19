@@ -31,7 +31,7 @@
       <div class="flight-list">
         <% flights.forEach(flight => { %>
           <article class="flight-card">
-            <div class="flight-date"><span class="date-icon">✦</span><div><strong><%= dateLabel(flight.departure) %></strong><small>Northstar Air · <%= flight.flight_no %></small></div></div>
+            <div class="flight-date"><span class="date-icon">✦</span><div><strong><%= dateLabel(flight.departure) %></strong><small>Northstar Air · <%= flight.flight_no %> · <%= flight.aircraft_model || 'Demo aircraft' %></small></div></div>
             <div class="flight-route"><div><strong><%= timeLabel(flight.departure) %></strong><span><%= flight.origin %></span><small><%= airports[flight.origin] %></small></div><div class="route-line"><span>✈</span></div><div><strong><%= timeLabel(flight.arrival) %></strong><span><%= flight.destination %></span><small><%= airports[flight.destination] %></small></div></div>
             <div class="flight-price"><small>From / traveler</small><strong><%= money(flight.price_cents) %></strong><span><%= flight.seats_left %> seats left</span></div>
             <a class="button flight-button" href="/flights/<%= flight.id %>">Select flight ↗</a>

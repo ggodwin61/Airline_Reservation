@@ -1,0 +1,13 @@
+<%- include('../partials/head', { title: 'Aircraft configurations' }) %>
+<main id="main-content" tabindex="-1" class="shell inner-page">
+  <%- include('../partials/admin-nav') %>
+  <h1>Import an aircraft configuration</h1>
+  <p>Choose a published airline arrangement, preview it, then create a new demo aircraft with its complete seat inventory. Each aircraft type can have several different airline layouts.</p>
+  <div class="aircraft-template-list"><% templates.forEach(template=>{ %>
+    <article class="panel aircraft-template-card"><span class="eyebrow"><%= template.operator %></span><h2><%= template.model %></h2><p><%= template.name %></p>
+      <ul><% template.sections.forEach(section=>{ %><li><%= section.name %>: <%= section.rows.reduce((total,row)=>total+row.blocks.flat().filter(Boolean).length,0) %> seats · <%= section.widths.join('–') %></li><% }) %></ul>
+      <a class="button" href="/admin/aircraft-templates/<%= template.id %>">Preview and import</a>
+    </article>
+  <% }) %></div>
+</main>
+<%- include('../partials/foot') %>

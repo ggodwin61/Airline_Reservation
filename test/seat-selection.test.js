@@ -17,14 +17,14 @@ function element() {
 function ui() {
   const selectors=[0,1].map(()=>Object.assign(element(),{value:'',options:['','11','12'].map(value=>({value,disabled:false}))}));
   const seats=['11','12','13'].map((id,index)=>{
-    const seat=element();seat.dataset={seatId:id,seatNumber:`1${'ABC'[index]}`,occupied:id==='13'?'true':'false'};
+    const seat=element();seat.dataset={seatId:id,seatNumber:`1${'ABC'[index]}`,occupied:id==='13'?'true':'false',fareCents:String(index===0?28900:86700),seatClass:index===0?'Economy':'Business'};
     seat.state={textContent:''};seat.querySelector=()=>seat.state;return seat;
   });
-  const active={value:'0'};const feedback={textContent:''};const controls={hidden:true};const form=element();
-  form.querySelectorAll=name=>name==='.passenger-seat'?selectors:seats;form.querySelector=()=>controls;
+  const active={value:'0'};const feedback={textContent:''};const controls={hidden:true};const total={textContent:''};const form=element();
+  form.querySelectorAll=name=>name==='.passenger-seat'?selectors:seats;form.querySelector=name=>name==='.seat-total'?total:controls;
   const document={querySelector:()=>form,getElementById:name=>name==='active-passenger'?active:feedback};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','public','seat-selection.js'),'utf8'),{document});
-  return {selectors,seats,active,feedback,controls,form};
+  return {selectors,seats,active,feedback,controls,form,total};
 }
 test('seat map assigns distinct seats, marks selected passengers, and rejects a duplicate click',()=>{
   const {selectors,seats,active,feedback,controls}=ui();
@@ -46,4 +46,10 @@ test('seat selector prevents a duplicate submission and announces corrective fee
   const {selectors,feedback,form}=ui();selectors.forEach(selector=>{selector.value='11';});let prevented=false;
   form.emit('submit',{preventDefault(){prevented=true;}});
   assert.equal(prevented,true);assert.match(feedback.textContent,/different seat for each passenger/);
+});
+
+test('seat prices update the group total and accessible seat labels',()=>{
+  const {seats,total}=ui();seats[0].emit('click');seats[1].emit('click');
+  assert.equal(total.textContent,'Group total: $1,156.00');
+  assert.match(seats[1].attributes['aria-label'],/Business.*\$867\.00/);
 });

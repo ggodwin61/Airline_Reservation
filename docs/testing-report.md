@@ -1,4 +1,24 @@
-# Final testing report
+# Quick demo departure validation
+
+Current suite: 27 passed, 77 skipped, zero failed. Added UTC rollover checks and MySQL coverage for the CSRF-protected quick-start action, concurrent retries and bookable aircraft inventory. MySQL coverage remains pending. The action creates a separate demo flight and returns an existing upcoming demo departure on retry.
+
+# Aircraft imports and cabin pricing — current validation
+
+`npm test`: **26 passed, 76 skipped, zero failed**. All 30 templates compile. Added local checks for configuration counts, individual seat labels and missing rows, complete rendering, pricing/rounding, signed quote separation and live total feedback. Four new MySQL tests cover atomic import/rollback, inventory safeguards, cabin fare snapshots/refunds, changed-price rejection/retry, guest Economy assignment and Admin HTTP import. They remain skipped because MySQL access is blocked in this sandbox.
+
+JAL’s published A350 row diagram was inspected in Safari. A full ANA 787 picker fixture was rendered and inspected in Safari; selecting two Business seats at $867 each updated the visible accessible group total to $1,734.00. This fixture does not establish live database booking or import behavior. Manual live MySQL, deployment and mobile checks remain pending.
+
+# Current beta implementation validation — October 19, 2026
+
+Current `npm test`: **20 passed, 72 skipped, 0 failed**. New local checks cover signed booking tokens, complete guest form rendering and validation, UTC labels, recovery validation, rate-limit middleware and password-bound session invalidation. Six new MySQL integration tests cover concurrent request replay, transaction rollback/retry, authenticated HTTP replay, recovery expiry/session revocation, admin audit rollback and additive/repeated schema startup. These integration tests are pending, not passing evidence.
+
+The sandbox rejected TCP and Unix socket access to the running MySQL server. No current live MySQL, browser, assistive-technology, backup/restore or participant validation is claimed. `npm run test:beta` fails without MYSQL_TEST_URL and requires zero skipped tests. See [beta readiness](beta-readiness.md).
+
+The report below records earlier work and historical results.
+
+# Historical SQLite testing report
+
+**MySQL migration note (October 19, 2026):** The report below predates the MySQL conversion. Current validation passed 8 database-independent tests and skipped 66 MySQL integration tests. No live MySQL server or installed mysql2 driver was available; npm registry DNS failed. Run the full suite with MYSQL_TEST_URL after installation.
 
 Review date: October 14, 2026. Developer validation; this is not the required three-user evaluation.
 
@@ -65,3 +85,7 @@ One flight per booking, six passengers, no holds/partial cancellation, incomplet
 ## Schedule extension follow-up
 
 The retained project database was backed up outside the project and extended through December 31, 2026: 320 departures added, 480 total. Existing departures and booking records were preserved. Schema remains 2, integrity is `ok`, and foreign-key violations remain zero. A regression test verifies cadence, fare/duration preservation, end-date coverage, and idempotence. Fresh demo databases now seed through year end with at least 30 days of future flights. The full suite after this change passed 81 tests.
+
+## Cabin seat-map update
+
+The seat picker now renders a cabin outline, cockpit, central aisle, row numbers and seat-shaped controls from existing seat labels. Local tests verify natural row sorting, supported widths, absent-seat gaps, unsupported-label fallback and occupied-seat rendering. Existing seat-selection interaction tests still pass. A standalone fixture was visually inspected in Safari; the live MySQL booking flow and physical mobile interaction were not repeated. Current results: 20 passed, 72 skipped, zero failed.

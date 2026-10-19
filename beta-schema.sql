@@ -1,0 +1,24 @@
+CREATE TABLE IF NOT EXISTS booking_requests (
+  request_key CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  fingerprint CHAR(64) NOT NULL,
+  booking_id INTEGER UNIQUE,
+  FOREIGN KEY (booking_id) REFERENCES bookings(id),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  expires_at BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX password_resets_user_idx(user_id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS admin_audit (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  actor_id INTEGER NOT NULL,
+  FOREIGN KEY (actor_id) REFERENCES users(id),
+  action VARCHAR(40) NOT NULL,
+  entity VARCHAR(40) NOT NULL,
+  target VARCHAR(80) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;

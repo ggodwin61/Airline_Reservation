@@ -57,3 +57,9 @@ A maintainer promotes an already registered development account with `npm run ad
 View/Edit/Delete links are on each management list. A Delete link first opens a confirmation screen; it does not delete on GET. Referenced records cannot be deleted, even after bookings are cancelled. Booked schedules/routes/seat identities cannot be changed; correcting the fare does not alter prior booking totals. Constraint errors explain the restriction rather than deleting dependent history.
 
 On small screens, tab/click into a wide table's scroll region and scroll horizontally (keyboard arrows work) to reach remaining columns/actions. Common admin navigation is available on every page. See the [Admin guide](admin-guide.md) for full safeguards.
+
+## Beta updates
+
+Guest booking now asks for a separate booking contact and complete details for every passenger. Set the traveler count before filling the form; changing it starts a new form. Guest seats are assigned automatically. Final form retries return the original booking rather than creating another reservation. Start a new form only when you intend a separate booking. All flight times are explicitly UTC.
+
+If you forget your password, use the Forgot your password link and contact the person who invited you to the beta. They verify your identity and privately issue a reset code. Enter your email, code and new password at /reset-password within 30 minutes. The code works once, and previous sessions are signed out.

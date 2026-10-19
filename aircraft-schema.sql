@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS aircraft_cabins (
+  aircraft_id INTEGER PRIMARY KEY,
+  FOREIGN KEY (aircraft_id) REFERENCES aircraft(id),
+  template_id VARCHAR(80) NOT NULL,
+  layout_json MEDIUMTEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;

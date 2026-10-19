@@ -1,6 +1,6 @@
 # Authentication and role authorization
 
-The authentication milestone added customer authentication without changing the original version-1 tables. The subsequent administrator milestone upgrades only the seat trigger to version 2; authentication behavior is unchanged. Node.js uses bcrypt, express-session, and a separate SQLite session store implemented with better-sqlite3. No default credentials or administrator-registration endpoint are provided.
+Authentication uses bcrypt, express-session, and persistent MySQL sessions. No default credentials or administrator-registration endpoint are provided.
 
 ## Registration flow
 
@@ -18,11 +18,11 @@ After successful verification, req.session.regenerate destroys the pre-login ses
 
 ## Server-side sessions
 
-`session-store.js` implements express-session's get, set, touch, and destroy operations with bound SQLite parameters. It uses a separate sessions.db file by default, with a sessions table containing sid TEXT PRIMARY KEY, data TEXT, and expires_at INTEGER plus an expiry index. It never adds session tables to airline.db. Expired sessions are rejected when read and pruned every 15 minutes. Successful requests refresh an eight-hour idle lifetime. `resave` and `saveUninitialized` are false; viewing an HTML form initializes a session to store its CSRF token.
+`session-store.js` implements get, set, touch, and destroy with bound MySQL queries. The same configured database holds sessions: sid VARCHAR(128) with binary comparison, data MEDIUMTEXT, and expires_at BIGINT milliseconds, with an expiry index. Expired sessions are rejected on reads and pruned every 15 minutes. Requests refresh an eight-hour idle lifetime. resave and saveUninitialized are false; HTML forms initialize sessions for CSRF. The MySQL pool is shared and closes only after the server stops.
 
 The browser receives a signed opaque session ID named northstar.sid. Cookies are HttpOnly, SameSite=Lax, restricted to `/`, and expire after eight hours of inactivity. Development uses secure=auto, allowing local HTTP but setting Secure under HTTPS. Production forces Secure and requires a signing secret of at least 32 bytes. HTTP cannot establish a production session; use HTTPS.
 
-Set SESSION_SECRET to a random, private value to retain valid sessions across restarts. Without it, development generates an ephemeral secret and restarting logs users out even though the session file exists. Neither signing secrets nor session files belong in Git. SESSION_DB_PATH can override the store location. TRUST_PROXY=1 is only for deployment behind exactly one trusted HTTPS reverse proxy; by default forwarded headers are not trusted.
+Set SESSION_SECRET to a random, private value to retain valid sessions across restarts. Without it, development generates an ephemeral secret and restarting logs users out even though stored sessions remain. Keep signing secrets and database credentials out of Git. MySQL connection settings control the store location. TRUST_PROXY=1 is only for deployment behind exactly one trusted HTTPS reverse proxy; by default forwarded headers are not trusted.
 
 `POST /logout` verifies the form token, destroys the server-side session, clears the cookie, and redirects home. A copied cookie cannot revive the destroyed session. GET /logout is not implemented.
 
@@ -66,11 +66,11 @@ Register a local account normally with a private password, then run:
 npm run admin:promote -- customer@example.com
 ```
 
-Use the same DB_PATH as the server if configured. The local command promotes an existing normalized email in a transaction; it does not create accounts, handle passwords, expose a public form, or reset credentials. It refuses to run with NODE_ENV=production. Reloading the existing account session picks up the new role and Admin link. No account was automatically promoted by this milestone.
+Use the same MySQL connection settings as the server. The local command promotes an existing normalized email in a transaction; it does not create accounts, handle passwords, expose a public form, or reset credentials. It refuses to run with NODE_ENV=production. Reloading the existing account session picks up the new role and Admin link. No account was automatically promoted by this milestone.
 
 ## Verification and remaining work
 
-`npm test` exercises the real Express middleware, body parsing, EJS rendering, signed cookies, bcrypt verification, and SQLite session storage through an in-process HTTP request/response harness. It binds no network ports. Tests cover successful/invalid/duplicate registration, password hashing and role injection, successful/failed login, session regeneration, logout and stale-cookie rejection, anonymous access denial, account filtering and cancelled history, cross-owner protection through both modern and legacy routes, forged booking owner fields, customer/admin access, live role changes, CSRF rejection, expiry/signature tampering, HTTPS cookie configuration, and session-store reopening.
+With MYSQL_TEST_URL configured, `npm test` exercises the real Express middleware, body parsing, EJS rendering, signed cookies, bcrypt verification, and MySQL session storage through an in-process HTTP request/response harness. It binds no network ports. Tests cover successful/invalid/duplicate registration, password hashing and role injection, successful/failed login, session regeneration, logout and stale-cookie rejection, anonymous access denial, account filtering and cancelled history, cross-owner protection through both modern and legacy routes, forged booking owner fields, customer/admin access, live role changes, CSRF rejection, expiry/signature tampering, HTTPS cookie configuration, and session-store reopening.
 
 Existing database migration, booking transaction, cancellation, concurrency, and guest-flow tests remain part of the suite. Developer browser checks are documented in [Testing report](testing-report.md); three-user evaluation remains outstanding. Passenger/seat-selection forms and customer cancellation are implemented in the following customer-flow milestone. Password reset, email verification, authentication rate limiting remain outstanding. Administrator management is implemented; see [Administrator guide](admin-guide.md).
 

@@ -4,6 +4,8 @@
   <div class="page-heading"><span class="eyebrow">YOUR JOURNEY</span><h1>Choose your seats.</h1><p>Pick one available seat for each passenger. Seats are reserved when you confirm.</p></div>
   <div class="booking-grid">
     <form class="panel booking-form seat-selection-form" method="post" action="/flights/<%= flight.id %>/book">
+      <input type="hidden" name="fare_quote" value="<%= fareQuote %>">
+      <input type="hidden" name="booking_token" value="<%= bookingToken %>">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <input type="hidden" name="passenger_count" value="<%= passengerValues.length %>">
       <div class="form-head"><span class="step-number">02</span><div><h2>Seat selection</h2><p>Select from the passenger dropdowns or use the seat map below.</p></div></div>
@@ -12,9 +14,9 @@
       <% passengerValues.forEach((passenger, n) => { %>
         <% ['first_name', 'last_name', 'date_of_birth', 'gender'].forEach(field => { %><input type="hidden" name="passenger_<%= n %>_<%= field %>" value="<%= passenger[field] || '' %>"><% }) %>
         <label><span>Passenger <%= n + 1 %> · <%= passenger.first_name %> <%= passenger.last_name %></span>
-          <select class="passenger-seat" name="passenger_<%= n %>_seat_id" data-passenger="<%= n %>" required>
+          <select class="passenger-seat" name="passenger_<%= n %>_seat_id" data-passenger="<%= n %>" aria-describedby="seat-feedback" required>
             <option value="">Choose a seat</option>
-            <% seats.filter(seat => !seat.occupied).forEach(seat => { %><option value="<%= seat.id %>"><%= seat.seat_number %> · <%= seat.seat_class %></option><% }) %>
+            <% seats.filter(seat => !seat.occupied).forEach(seat => { %><option value="<%= seat.id %>"><%= seat.seat_number %> · <%= seat.cabin_name || seat.seat_class %> · <%= money(seat.fare_cents) %></option><% }) %>
           </select>
         </label>
       <% }) %>
@@ -22,14 +24,10 @@
         <label>Choose a seat on the map for<select id="active-passenger"><% passengerValues.forEach((passenger, n) => { %><option value="<%= n %>">Passenger <%= n + 1 %> · <%= passenger.first_name %> <%= passenger.last_name %></option><% }) %></select></label>
       </div>
       <div class="seat-legend"><span><i class="legend-seat"></i>Available</span><span><i class="legend-seat occupied"></i>Occupied</span><span><i class="legend-seat selected"></i>Selected</span></div>
-      <p class="form-help">This map lists seats in aircraft order; it does not represent aisle or cabin geometry.</p>
-      <div class="seat-grid" aria-label="Aircraft seats">
-        <% seats.forEach(seat => { %>
-          <button type="button" class="seat <%= seat.occupied ? 'occupied' : '' %>" data-seat-id="<%= seat.id %>" data-seat-number="<%= seat.seat_number %>" data-occupied="<%= seat.occupied ? 'true' : 'false' %>" aria-label="Seat <%= seat.seat_number %>, <%= seat.seat_class %>, <%= seat.occupied ? 'occupied' : 'available' %>" aria-pressed="false" disabled><strong><%= seat.seat_number %></strong><span class="seat-state"><%= seat.occupied ? 'Occupied' : 'Available' %></span></button>
-        <% }) %>
-      </div>
+      <%- include('partials/cabin-map', { cabin, seats }) %>
       <p id="seat-feedback" class="form-help" role="status" aria-live="polite">Choose a different seat for every passenger.</p>
-      <div class="payment-note"><span class="payment-icon">✓</span><div><strong>Simulated payment</strong><p>Confirming creates your reservation. No money is charged.</p></div></div>
+      <p class="seat-total" role="status" aria-live="polite">Choose seats to see your group total.</p>
+      <div class="payment-note"><span class="payment-icon">✓</span><div><strong>Simulated payment</strong><p>Confirming creates your reservation. No money is charged. Seat prices vary by cabin. Economy is the base fare; premium economy is 1.5×, business 3×, and first class 5×.</p></div></div>
       <button class="button full-button" type="submit" <%= flight.seats_left < passengerValues.length ? 'disabled' : '' %>>Confirm booking <span>↗</span></button>
     </form>
     <%- include('partials/flight-summary', { count: passengerValues.length }) %>

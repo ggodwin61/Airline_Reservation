@@ -1,0 +1,13 @@
+<%- include('../partials/head', { title: 'Admin audit history' }) %>
+<main id="main-content" tabindex="-1" class="shell inner-page">
+  <%- include('../partials/admin-nav') %>
+  <h1>Admin audit history</h1>
+  <p>Successful changes and cancellations are recorded with the administrator and time in UTC.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Administrator changes">
+    <table class="admin-table"><caption>Up to 50 changes, newest first</caption><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Administrator</th><th scope="col">Action</th><th scope="col">Record type</th><th scope="col">Record ID or reference</th></tr></thead>
+    <tbody><% rows.forEach(row => { %><tr><td><%= row.created_at %></td><td><%= row.actor_email %></td><td><%= row.action %></td><td><%= row.entity %></td><td><%= row.target %></td></tr><% }) %>
+    <% if (!rows.length) { %><tr><td colspan="5">No changes on this page.</td></tr><% } %></tbody></table>
+  </div>
+  <% if (rows.length===50) { %><a class="button" href="/admin/audit?before=<%= rows[rows.length-1].id %>">Older changes</a><% } %>
+</main>
+<%- include('../partials/foot') %>

@@ -1,6 +1,8 @@
-# SQLite database foundation
+# MySQL database foundation
 
-This milestone uses Node.js and `better-sqlite3`, not MySQL. The current schema is version 2, defined in `schema.sql`; `database.js` applies it automatically. Every connection opened by the application enables foreign keys, WAL journaling, and a five-second busy timeout. Tables use SQLite STRICT types. All IDs are integer keys. Monetary values are nonnegative INTEGER cents.
+The application uses Node.js and mysql2/promise with MySQL 8.0.16+ and InnoDB. `schema.sql` defines 11 application tables and 12 safeguard triggers; `database.js` initializes them once and records MySQL schema version 1 in `schema_migrations`. This version is independent of the previous SQLite version 2. A named database lock serializes initialization. DDL implicitly commits, so incomplete schema creation is detected and rejected on restart. Use a new empty database or restore a backup after failed setup.
+
+Connections use UTC, UTF-8, strict SQL mode, and bound parameters. `mysql-client.js` pins each transaction to one checked-out pool connection with AsyncLocalStorage. Transaction isolation is READ COMMITTED. Session records use an additional `sessions` table in the same MySQL database.
 
 ## Scope and compatibility
 
@@ -12,7 +14,7 @@ Guest/migrated records use the contact name for the first passenger, `Unknown / 
 
 ## Tables and keys
 
-Unless marked NULL, columns are NOT NULL. INTEGER primary keys have SQLite's implicit row-ID generation behavior. TEXT timestamps default to CURRENT_TIMESTAMP where specified. All foreign keys use default NO ACTION referential actions: deleting referenced records is rejected rather than cascading away history.
+Unless marked NULL, columns are NOT NULL. INTEGER primary keys use AUTO_INCREMENT. String columns use bounded VARCHAR; created_at uses TIMESTAMP DEFAULT CURRENT_TIMESTAMP. The table below describes logical fields; schema.sql supplies exact SQL types. All foreign keys use default NO ACTION referential actions: deleting referenced records is rejected rather than cascading away history.
 
 | Table | Columns and primary key | Foreign keys | Unique constraints and rules |
 | --- | --- | --- | --- |
@@ -28,7 +30,7 @@ Unless marked NULL, columns are NOT NULL. INTEGER primary keys have SQLite's imp
 | seat_allocations | id INTEGER **PK**; booking_id INTEGER; passenger_id INTEGER; flight_instance_id INTEGER; seat_id INTEGER; created_at TEXT default timestamp | (booking_id, passenger_id) → booking_passengers composite PK; flight_instance_id → flight_instances.id; seat_id → seats.id | UNIQUE(flight_instance_id, seat_id); UNIQUE(flight_instance_id, passenger_id); UNIQUE(booking_id, passenger_id) |
 | payments | id INTEGER **PK**; booking_id INTEGER; amount_cents INTEGER; payment_status TEXT; payment_method TEXT default simulated; created_at TEXT default timestamp | booking_id → bookings.id | amount >= 0; status CHECK simulated_paid/simulated_refunded; method CHECK simulated |
 
-Booking contact fields are deliberate snapshots that keep historical contact details independent of later user changes. `passengers` is the stored count for compatibility; the service inserts exactly that many passenger/junction/allocation rows. Completeness of the entire booking aggregate is enforced by transactional service operations, not by a SQLite cross-table count constraint. Avoid manually creating partial bookings in SQL.
+Booking contact fields are deliberate snapshots that keep historical contact details independent of later user changes. `passengers` is the stored count for compatibility; the service inserts exactly that many passenger/junction/allocation rows. Completeness of the entire booking aggregate is enforced by transactional service operations, by the service rather than a cross-table count constraint. Avoid manually creating partial bookings in SQL.
 
 Flight times are ISO-style `YYYY-MM-DDTHH:mm` UTC values, as in the prototype; birth dates are `YYYY-MM-DD`. UI time-zone behavior is unchanged. The service validates passenger birth dates. Administrator forms now validate real UTC calendar values, arrival ordering, references, and safe nonnegative integer fares.
 
@@ -42,7 +44,7 @@ Explicit nonunique indexes support booking lists by user, bookings by departure,
 
 `reservations.js` exposes `createBooking({ userId, flightInstanceId, passengers, requireManualSeats })`, legacy `createFormBooking(...)`, and temporary `createGuestBooking(...)` adapters. The customer route sets requireManualSeats=true. All use `db.transaction(...).immediate()`:
 
-1. Acquire the SQLite write reservation before reading availability. With WAL, readers can continue; competing writers wait up to the busy timeout.
+1. Begin a MySQL transaction and lock the departure row with SELECT FOR UPDATE before reading availability. Competing bookings for that departure wait until commit or rollback.
 2. Load the departure and actual available seat count. Reject missing/past departures, invalid traveler counts, insufficient capacity, missing users, invalid contact details, and invalid individual passenger details.
 3. Calculate total cents from the current departure fare and passenger count. Store that total as an immutable fare snapshot.
 4. Generate a random reference and insert the booking. References have a UNIQUE constraint; a collision aborts safely rather than producing duplicates.
@@ -61,37 +63,20 @@ Only `seat_allocations` represents active inventory. `booking_passengers.assigne
 
 ## Cancellation and seat release
 
-`cancelBooking({ bookingId, userId })` runs in an immediate transaction. It accepts the owner or an existing admin user and rejects other callers. This lower-level compatibility service remains for older integrations/tests. Customer `cancelOwnedBooking` and administrative `cancelAdminBooking` now share one immediate-transaction implementation; the admin entry point checks the current admin role and permits guest or other-owner bookings only through protected admin routes. The customer-facing `cancelOwnedBooking({ reference, userId })` rechecks exact ownership inside the transaction, permits only future confirmed bookings, and rejects repeated cancellation. A read-only GET confirmation screen precedes the CSRF-protected customer POST.
+`cancelBooking({ bookingId, userId })` runs in a MySQL transaction. It accepts the owner or an existing admin user and rejects other callers. This lower-level compatibility service remains for older integrations/tests. Customer `cancelOwnedBooking` and administrative `cancelAdminBooking` now share one MySQL transaction implementation; the admin entry point checks the current admin role and permits guest or other-owner bookings only through protected admin routes. The customer-facing `cancelOwnedBooking({ reference, userId })` rechecks exact ownership inside the transaction, permits only future confirmed bookings, and rejects repeated cancellation. A read-only GET confirmation screen precedes the CSRF-protected customer POST.
 
 It updates status to cancelled and records cancelled_at. A database trigger deletes that booking's active allocations and changes its simulated payments to simulated_refunded. The booking, passenger, junction, historical seat, payment ID, payment amount, and creation timestamps remain stored. A failure during release/refund rolls back the cancellation. Calling the lower-level compatibility service again returns false without rewriting history; the customer service rejects the repeat and its HTTP route returns 409. Cancelled bookings cannot be reactivated.
 
 Payments are simulated records, not money transfers. Updating the record's status preserves the payment row; this milestone does not implement an append-only payment event ledger.
 
-## Safe migration and recovery
+## Import and recovery
 
-Before the database-foundation milestone, the actual database had 160 flights, zero bookings, two tables, and user_version 0. Integrity and foreign-key checks passed.
+Run `npm run db:migrate:sqlite -- /absolute/path/airline.db` with the application stopped, `SEED_DEMO=0`, and an empty MySQL destination. The importer opens a version-2 SQLite source read-only, verifies foreign keys, inserts rows in dependency order, verifies counts, and commits one data transaction. IDs, password hashes, references, fares, timestamps, and cancelled history are retained. Any import failure rolls back inserted data. SQLite files and backups remain untouched. Old sessions are not imported; users log in again.
 
-For a recognized prototype database, startup creates a standalone `airline.db.pre-v1-<timestamp>-<random>.bak` using parameterized VACUUM INTO. This includes committed WAL content. Backup files are ignored by Git and should be retained locally.
+MySQL schema DDL is separate from the import transaction. Take normal MySQL backups after verification. Existing files under migrations/ describe the previous SQLite upgrade only and are never executed by the MySQL app.
 
-An immediate transaction renames the old tables, creates the new schema, creates reusable flights/aircraft/seats/airports, and imports old departures with their original IDs. Existing `/flights/:id` URLs therefore still identify the same departures. Legacy bookings retain IDs, references, original email/contact values, totals, and timestamps. They receive passenger/junction/allocation/payment records, with unknown personal fields explicitly incomplete. Finally, the migration checks foreign keys, drops the old tables, and sets user_version to the latest version (2). It never deletes airline.db.
+## Verification and edit policy
 
-If a legacy booking exceeds capacity or a reused flight number has inconsistent route/capacity, migration aborts and the original schema and data remain intact. Unexpected schema versions are rejected. Reopening the latest version does not repeat migration. Demo flights are seeded only into an empty departure table; startup no longer extends the schedule each day or replaces existing data.
+Run `npm test` with `MYSQL_TEST_URL` for isolated MySQL integration databases. Without it, only database-independent tests run and integration tests report skips. Live MySQL execution was unavailable in the migration workspace; earlier SQLite validation does not establish MySQL compatibility.
 
-For recovery, stop every process using the database, preserve the current database and its WAL/SHM sidecars separately, then restore the standalone backup as airline.db without mixing it with old sidecars. Correct the cause before restarting, since startup will attempt migration again. Backups contain reservation data and should not be published.
-
-## Verification
-
-Run `npm test`. Tests use isolated temporary databases, including a legacy database with a two-passenger booking. Coverage includes successful and failed migration, backup verification, startup idempotency, persistent records, user-owned and guest bookings, integer fares, duplicate requested/active seats, wrong-aircraft seats, full flights, invalid birth dates, database constraints, forced mid-booking and mid-cancellation failures, owner/admin checks, cancellation and seat reuse, and two worker connections competing concurrently for one seat.
-
-The earlier authentication milestone introduced no application-schema migration and retained version 1; the administrator milestone now upgrades the seat trigger to version 2. Session infrastructure uses a separate `sessions.db` with sid TEXT PRIMARY KEY, data TEXT NOT NULL, expires_at INTEGER NOT NULL, and an expiry index. Account ownership queries filter by the trusted user ID. Public reference/email queries additionally require user_id IS NULL, preventing a legacy-route ownership bypass. Guest history is never automatically attached to a newly registered email. See [Authentication design](authentication.md).
-
-Tests now exercise the full Express middleware and session-cookie pipeline using in-process HTTP request/response objects without opening network sockets. This verifies body parsing, sessions, authorization, CSRF checks, and route/template behavior. Customer passenger entry, manual seat assignment, and cancellation require no schema changes; historical assigned_seat_id already supports cancelled confirmations. Browser layout tests and real user evaluation remain outstanding. See [Customer booking flow](customer-booking-flow.md) for validation, conflict handling, cancellation policy, and test coverage.
-
-
-## Administrator compatibility migration and edit policy
-
-Version 2 changes only seat_identity_immutable, with no new tables or columns. Version 1 rejected every UPDATE of seat_number/aircraft_id. The new trigger permits unused seat number/class edits while forbidding movement between aircraft and any number/class change when booking_passengers references the seat (including cancelled history). Both schema.sql and migrations/002-seat-editing.sql define the same guard. Existing version-1 files receive a standalone pre-v2 backup before the transactional trigger migration and foreign-key check. Fresh/prototype databases initialize directly to the latest schema. Existing data is not rewritten.
-
-Admin service operations also protect historical presentation: airport codes used in booking history cannot change; booked reusable-flight number/route/aircraft and booked departure flight/schedule cannot change. Fare changes remain allowed and do not update booking/payment fare snapshots. Aircraft capacity cannot shrink below actual seats. FK restrictions prohibit deletion of referenced airports, aircraft, seats, flights, and departures. These admin edit policies are enforced inside immediate service transactions; SQLite foreign keys, uniqueness, capacity, and historical-seat triggers provide additional database guards. Direct SQL outside the application does not enforce every admin route/schedule policy, so use the management service for edits.
-
-Administrative cancellation displays the acting account in a one-time session notice but adds no durable actor-audit field. Details are in the [Administrator guide](admin-guide.md).
+Reservation creation locks a departure row before availability checks; competing reservations therefore serialize per departure. Unique allocation constraints remain the final duplicate-seat guard. Cancellation locks the booking row and updates status, refunds, and active inventory atomically. Admin services also protect booked route/schedule identities. The database retains foreign keys, capacity checks, immutable historical seats, and cancellation triggers. Admin cancellation shows a temporary acting-account notice but does not create a durable actor audit field.

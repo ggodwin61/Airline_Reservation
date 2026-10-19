@@ -19,32 +19,36 @@ function createAuth(db) {
       if (!validEmail(email)) throw new RegistrationError('Enter a valid email address.');
       if (!validPassword(input.password)) throw new RegistrationError('Use a password with at least 8 characters and no more than 72 UTF-8 bytes.');
       if (input.password !== input.confirm_password) throw new RegistrationError('Passwords do not match.');
-      if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) throw new RegistrationError('An account with this email already exists. Please log in.');
+      if ((await db.prepare('SELECT id FROM users WHERE email = ?').get(email))) throw new RegistrationError('An account with this email already exists. Please log in.');
       const passwordHash = await bcrypt.hash(input.password, 12);
       let result;
       try {
-        result = db.prepare("INSERT INTO users(first_name, last_name, email, password_hash, role) VALUES (?, ?, ?, ?, 'customer')")
-          .run(first_name, last_name, email, passwordHash);
+        result = (await db.prepare("INSERT INTO users(first_name, last_name, email, password_hash, role) VALUES (?, ?, ?, ?, 'customer')")
+          .run(first_name, last_name, email, passwordHash));
       } catch (error) {
-        if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') throw new RegistrationError('An account with this email already exists. Please log in.');
+        if (error.code === 'ER_DUP_ENTRY') throw new RegistrationError('An account with this email already exists. Please log in.');
         throw error;
       }
-      return db.prepare(`SELECT ${publicUserColumns} FROM users WHERE id = ?`).get(result.lastInsertRowid);
+      return (await db.prepare(`SELECT ${publicUserColumns} FROM users WHERE id = ?`).get(result.lastInsertRowid));
     },
     async authenticate(emailInput, password) {
       const email = normalizeEmail(emailInput);
       if (!validEmail(email) || !validPassword(password)) return null;
-      const user = db.prepare(`SELECT ${publicUserColumns}, password_hash FROM users WHERE email = ?`).get(email);
+      const user = (await db.prepare(`SELECT ${publicUserColumns}, password_hash FROM users WHERE email = ?`).get(email));
       // A missing email still performs bcrypt work rather than skipping verification.
       const match = await bcrypt.compare(password, user ? user.password_hash : await (dummyHash ||= bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12)));
       if (!match || !user) return null;
       const { password_hash, ...safeUser } = user;
-      return safeUser;
+      return { ...safeUser, credentialHash: crypto.createHash('sha256').update(password_hash).digest('hex') };
     },
-    attachUser(req, res, next) {
-      req.user = Number.isInteger(req.session.userId)
-        ? db.prepare(`SELECT ${publicUserColumns} FROM users WHERE id = ?`).get(req.session.userId) || null
-        : null;
+    async attachUser(req, res, next) {
+      const row = Number.isInteger(req.session.userId)
+        ? await db.prepare(`SELECT ${publicUserColumns}, password_hash FROM users WHERE id = ?`).get(req.session.userId) : null;
+      req.user = null;
+      if (row && req.session.credentialHash === crypto.createHash('sha256').update(row.password_hash).digest('hex')) {
+        const { password_hash, ...safeUser } = row;
+        req.user = safeUser;
+      }
       if (!req.user) delete req.session.userId;
       res.locals.currentUser = req.user;
       next();
@@ -77,4 +81,4 @@ function csrfProtection(req, res, next) {
   next();
 }
 
-module.exports = { createAuth, requireAuth, requireAdmin, csrfProtection, normalizeEmail, RegistrationError };
+module.exports = { createAuth, requireAuth, requireAdmin, csrfProtection, normalizeEmail, validPassword, RegistrationError };

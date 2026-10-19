@@ -1,0 +1,84 @@
+const {test,openDatabase}=require('../test-support/mysql');
+const assert=require('node:assert/strict');const bcrypt=require('bcrypt');
+const {createAircraftImporter}=require('../aircraft-import');const {createReservationService}=require('../reservations');
+const {createAdminService}=require('../admin-service');const {priceSeats,fareFingerprint}=require('../fare-pricing');
+const {MySQLSessionStore}=require('../session-store');const {createApp}=require('../server');
+const {createClient,token}=require('../test-support/http');
+async function setup(t,templateId='jal-a350-900-x11'){
+  const db=await openDatabase({seedDemo:false});const store=await new MySQLSessionStore(db).initialize();
+  t.after(async()=>{store.close();await db.close();});
+  const hash=await bcrypt.hash('Fixture123!',4);
+  const adminId=Number((await db.prepare("INSERT INTO users(first_name,last_name,email,password_hash,role) VALUES ('Demo','Admin','admin@example.com',?,'admin')").run(hash)).lastInsertRowid);
+  const importer=createAircraftImporter(db);const aircraftId=await importer({templateId,registration:'DEMO-WIDE-01',actorId:adminId});
+  await db.prepare("INSERT INTO airports(code,name,city,country) VALUES ('AAA','Alpha','Alpha','US'),('BBB','Beta','Beta','US')").run();
+  const airports=await db.prepare('SELECT id FROM airports ORDER BY id').all();
+  const flight=Number((await db.prepare('INSERT INTO flights(flight_no,origin_airport_id,destination_airport_id,aircraft_id) VALUES (?,?,?,?)').run('NS 900',airports[0].id,airports[1].id,aircraftId)).lastInsertRowid);
+  const instance=Number((await db.prepare('INSERT INTO flight_instances(flight_id,departure,arrival,price_cents) VALUES (?,?,?,?)').run(flight,'2099-01-01T10:00','2099-01-01T14:00',10000)).lastInsertRowid);
+  const client=createClient(createApp({db,sessionStore:store,production:false}));
+  const page=await client.get('/login');assert.equal((await client.post('/login',{_csrf:token(page),email:'admin@example.com',password:'Fixture123!'})).status,303);
+  const service=createReservationService(db);
+  return {db,client,adminId,aircraftId,instance,service,importer};
+}
+const passenger=seat=>({first_name:'Demo',last_name:'Traveler',date_of_birth:'2000-01-01',seat_id:seat.id});
+test('aircraft import creates verified inventory, rejects duplicates and locks the configuration',async t=>{
+  const {db,aircraftId,importer,adminId}=await setup(t);const admin=createAdminService(db);
+  assert.equal((await db.prepare('SELECT count(*) count FROM seats WHERE aircraft_id=?').get(aircraftId)).count,369);
+  assert.equal((await db.prepare('SELECT template_id FROM aircraft_cabins WHERE aircraft_id=?').get(aircraftId)).template_id,'jal-a350-900-x11');
+  await assert.rejects(importer({templateId:'jal-a350-900-x11',registration:'DEMO-WIDE-01',actorId:adminId}),/already exists/);
+  const seat=await db.prepare('SELECT id FROM seats WHERE aircraft_id=? LIMIT 1').get(aircraftId);
+  await assert.rejects(admin.remove('seats',seat.id),/cannot be deleted/);
+  await assert.rejects(admin.save('aircraft',{model:'Changed',registration_number:'DEMO-WIDE-01',seat_capacity:'369'},aircraftId),/fixed/);
+  await db.exec("CREATE TRIGGER test_import_fail BEFORE INSERT ON seats FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='forced import failure'");
+  await assert.rejects(importer({templateId:'ana-787-9-246',registration:'DEMO-ROLLBACK',actorId:adminId}));
+  assert.equal(await db.prepare("SELECT id FROM aircraft WHERE registration_number='DEMO-ROLLBACK'").get(),undefined);
+});
+test('mixed-cabin fares are saved per passenger and survive fare changes and cancellation',async t=>{
+  const {db,instance,service,adminId}=await setup(t);const seats=await service.getSeats(instance);
+  const selected=['1A','5A','27A'].map(label=>seats.find(seat=>seat.seat_number===label));
+  const booking=await service.createBooking({userId:adminId,flightInstanceId:instance,passengers:selected.map(passenger),requireManualSeats:true});
+  assert.equal(booking.total_cents,90000);
+  assert.deepEqual((await service.getPassengerDetails(booking.id)).map(p=>p.fare_cents),[50000,30000,10000]);
+  assert.equal((await service.getPaymentDetails(booking.id))[0].amount_cents,90000);
+  await db.prepare('UPDATE flight_instances SET price_cents=20000 WHERE id=?').run(instance);
+  await service.cancelOwnedBooking({reference:booking.reference,userId:adminId});
+  assert.deepEqual((await service.getPassengerDetails(booking.id)).map(p=>p.fare_cents),[50000,30000,10000]);
+  assert.equal((await service.getPaymentDetails(booking.id))[0].payment_status,'simulated_refunded');
+});
+test('price changes require a new quote while completed booking retries preserve the paid fare',async t=>{
+  const {db,instance,service,adminId}=await setup(t);const seats=await service.getSeats(instance);const profile=await service.getCabinProfile(instance);
+  const expectedFareFingerprint=fareFingerprint(instance,priceSeats(10000,seats,profile));
+  const request={userId:adminId,flightInstanceId:instance,passengers:[passenger(seats[0])],requireManualSeats:true,requestKey:'c'.repeat(64),expectedFareFingerprint};
+  await db.prepare('UPDATE flight_instances SET price_cents=20000 WHERE id=?').run(instance);
+  await assert.rejects(service.createBooking(request),/prices have changed/);
+  assert.equal((await db.prepare('SELECT count(*) count FROM booking_requests').get()).count,0);
+  request.expectedFareFingerprint=fareFingerprint(instance,priceSeats(20000,seats,profile));
+  const booking=await service.createBooking(request);
+  await db.prepare('UPDATE flight_instances SET price_cents=30000 WHERE id=?').run(instance);
+  assert.equal((await service.createBooking(request)).reference,booking.reference);assert.equal(booking.total_cents,100000);
+});
+test('ANA premium economy receives its own price and guests are assigned standard economy',async t=>{
+  const {db,service,instance,adminId,client}=await setup(t,'ana-787-9-246');
+  const premium=(await service.getSeats(instance)).find(seat=>seat.seat_number==='15A');
+  const booking=await service.createBooking({userId:adminId,flightInstanceId:instance,passengers:[passenger(premium)],requireManualSeats:true});
+  assert.equal(booking.total_cents,15000);assert.equal((await service.getPassengerDetails(booking.id))[0].cabin_name,'Premium economy');
+  const guest=await service.createGuestBooking({flightInstanceId:instance,first_name:'Guest',last_name:'Contact',email:'guest@example.com',passengers:[{first_name:'Guest',last_name:'Traveler',date_of_birth:'2000-01-01'}]});
+  assert.equal(guest.total_cents,10000);assert.equal((await service.getPassengerDetails(guest.id))[0].fare_type,'economy');
+  assert.match((await client.get('/admin/aircraft-templates')).html,/Airbus A350-900/);
+  assert.equal((await client.get('/admin/aircraft-templates/ana-787-9-246')).status,200);
+  const page=await client.get('/admin/aircraft-templates/ana-787-9-246');
+  assert.equal((await client.post('/admin/aircraft-templates/ana-787-9-246',{_csrf:token(page),registration:'DEMO-ANA-02'})).status,303);
+  assert.equal((await db.prepare("SELECT count(*) count FROM admin_audit WHERE action='import'").get()).count,2);
+});
+test('one-click demo departure is bookable and concurrent retries reuse it',async t=>{
+  const {db,client,aircraftId,instance,service}=await setup(t);
+  const page=await client.get(`/admin/aircraft/${aircraftId}`);
+  assert.match(page.html,/Create demo flight and try seats/);
+  const url=`/admin/aircraft/${aircraftId}/demo-departure`;
+  assert.equal((await client.post(url,{})).status,403);
+  const [one,two]=await Promise.all([client.post(url,{_csrf:token(page)}),client.post(url,{_csrf:token(page)})]);
+  assert.equal(one.status,303);assert.equal(two.headers.location,one.headers.location);
+  const demoId=Number(one.headers.location.split('/').at(-1));assert.notEqual(demoId,instance);
+  const flight=await service.getFlight(demoId);assert.equal(flight.price_cents,28900);assert.equal(flight.seats_left,369);
+  assert.equal((await db.prepare('SELECT count(*) count FROM flight_instances').get()).count,2);
+  assert.equal((await client.get(one.headers.location)).status,200);
+});

@@ -6,9 +6,9 @@ Northstar Air is a final-term classroom/demo airline reservation application. It
 
 ## Architecture
 
-The browser receives HTML rendered by EJS templates styled with shared responsive CSS. Forms submit to Express GET/POST routes; the optional seat-map JavaScript enhances native seat dropdowns. The server authenticates through bcrypt and express-session, validates submitted data, and uses parameterized better-sqlite3 statements. Reservation and administrative services isolate transactional business operations from route rendering. Static files are served only from public/.
+The browser receives HTML rendered by EJS templates styled with shared responsive CSS. Forms submit to Express GET/POST routes; the optional seat-map JavaScript enhances native seat dropdowns. The server authenticates through bcrypt and express-session, validates submitted data, and uses asynchronous parameterized mysql2 statements. Reservation and administrative services isolate transactional business operations from route rendering. Static files are served only from public/.
 
-Application records live in airline.db. Server-side session records live in a separate sessions.db. Both use SQLite WAL; application connections enable foreign keys and a busy timeout. Startup automatically handles schema versions and empty-database demo seeding. npm start loads a private .env if present.
+Application and session records live in the configured MySQL database. InnoDB transactions, foreign keys, uniqueness, and safeguard triggers protect reservations. Startup initializes an empty schema and optionally seeds demo departures. npm start loads a private .env if present.
 
 ## Major features
 
@@ -46,12 +46,16 @@ Register/promote a local development account, log in, and open Admin. Maintain a
 
 ## Validation and usability
 
-The full suite passed 80 tests with no failures, including concurrent seat conflicts, booking/cancellation rollback, authorization, migrations, CRUD, and malformed requests. The preserved database passed integrity and foreign-key checks at version 2. A fresh source copy installed dependencies, started with newly seeded data, and ran the suite independently. Firefox desktop and mobile-responsive checks are detailed in the testing report.
+The historical SQLite suite passed 80 tests with no failures, including concurrent seat conflicts, booking/cancellation rollback, authorization, migrations, CRUD, and malformed requests. The preserved database passed integrity and foreign-key checks at version 2. A fresh source copy installed dependencies, started with newly seeded data, and ran the suite independently. Firefox desktop and mobile-responsive checks are detailed in the testing report.
 
 Forms have labels, native keyboard controls, readable errors, a shared skip link, visible focus outlines, text-based seat/status indicators, scoped table headers, and horizontally scrollable admin tables. Runtime fonts use local fallbacks for offline reliability.
 
 ## Known limitations and course evidence
 
-Single-flight bookings, six travelers, no temporary holds, no partial cancellation, incomplete guest companion data, UTC-only schedules, no permanent admin-actor audit, and no admin pagination. There is no email verification, password recovery, or login rate limiting. Further browser/OS and assistive-technology testing remains prudent; responsive emulation is not a physical-device test.
+Single-flight bookings, six travelers, no temporary holds, no partial cancellation, UTC-only schedules and no pagination for entity lists. There is no email verification or automatic recovery email delivery. Guest passenger details, transactional admin audit records, operator-assisted password recovery and per-process rate limits are now implemented. Further browser/OS and assistive-technology testing remains prudent; responsive emulation is not a physical-device test.
 
 The project has not been evaluated by three actual users, published to GitHub, tagged alpha/beta/production, or supplied with the required Word reports, resume, and YouTube presentation. Those are separate course deliverables. No participants, ratings, publication links, or historical version evidence are fabricated here.
+
+MySQL migration validation: 26 database-independent tests passed; 76 MySQL integration tests were skipped pending MYSQL_TEST_URL. See README for setup and import instructions.
+
+Published A350-900 and 787-9 configurations can now be imported from Admin as new aircraft. Multi-cabin maps show different demo fares; passenger fare snapshots and signed inventory quotes protect price history. See aircraft-configurations.md for sources, limitations and validation.

@@ -1,0 +1,1661 @@
+[
+  {
+    "id": "jal-a350-900-x11",
+    "name": "JAL A350-900 \u00b7 X11 \u00b7 369 seats",
+    "model": "Airbus A350-900",
+    "operator": "Japan Airlines",
+    "capacity": 369,
+    "checked_on": "2026-10-19",
+    "source_url": "https://www.jal.co.jp/jp/en/aircraft/conf/359.html",
+    "diagram_url": "https://press.jal.co.jp/en/items/uploads/04APR%20JAL%20Airbus%20A350%20Release.pdf",
+    "notes": "X11 domestic arrangement. Seat labels verified against the published 2019 diagram; current fleet page confirms capacity and cabin row ranges. Geometry is schematic; exits, galleys and lavatories are omitted.",
+    "sections": [
+      {
+        "name": "First class",
+        "seat_class": "first",
+        "widths": [
+          2,
+          2,
+          2
+        ],
+        "rows": [
+          {
+            "number": 1,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 2,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          }
+        ],
+        "fare_type": "first"
+      },
+      {
+        "name": "Class J",
+        "seat_class": "business",
+        "widths": [
+          2,
+          4,
+          2
+        ],
+        "rows": [
+          {
+            "number": 5,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 6,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 7,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 8,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 9,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 10,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 11,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 12,
+            "blocks": [
+              [
+                null,
+                null
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                null,
+                null
+              ]
+            ]
+          },
+          {
+            "number": 15,
+            "blocks": [
+              [
+                null,
+                null
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 16,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 17,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 18,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 19,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          }
+        ],
+        "fare_type": "business"
+      },
+      {
+        "name": "Economy",
+        "seat_class": "economy",
+        "widths": [
+          3,
+          3,
+          3
+        ],
+        "rows": [
+          {
+            "number": 27,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 28,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 29,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 30,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 31,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 32,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 33,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 34,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 35,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 36,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 37,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 38,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 39,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 40,
+            "blocks": [
+              [
+                null,
+                null,
+                null
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                null,
+                null,
+                null
+              ]
+            ]
+          },
+          {
+            "number": 45,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 46,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 47,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 48,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 49,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 50,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 51,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 52,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 53,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 54,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 55,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 56,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 57,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 58,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 59,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 60,
+            "blocks": [
+              [
+                "A",
+                null,
+                "C"
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                null,
+                null,
+                null
+              ]
+            ]
+          },
+          {
+            "number": 61,
+            "blocks": [
+              [
+                null,
+                null,
+                null
+              ],
+              [
+                "D",
+                "E",
+                "G"
+              ],
+              [
+                null,
+                null,
+                null
+              ]
+            ]
+          }
+        ],
+        "fare_type": "economy"
+      }
+    ]
+  },
+  {
+    "id": "ana-787-9-246",
+    "name": "ANA 787-9 \u00b7 246 seats",
+    "model": "Boeing 787-9",
+    "operator": "ANA",
+    "capacity": 246,
+    "checked_on": "2026-10-19",
+    "source_url": "https://www.ana.co.jp/en/jp/guide/prepare/seatmap/international/b787_9/",
+    "notes": "246-seat arrangement. Geometry is schematic; staggered tables, exits, galleys and lavatories are omitted. Premium economy is stored in the existing economy fare category with a separate cabin label.",
+    "sections": [
+      {
+        "name": "Business",
+        "seat_class": "business",
+        "widths": [
+          1,
+          2,
+          1
+        ],
+        "rows": [
+          {
+            "number": 1,
+            "blocks": [
+              [
+                "A"
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                "H"
+              ]
+            ]
+          },
+          {
+            "number": 2,
+            "blocks": [
+              [
+                "C"
+              ],
+              [
+                "E",
+                "G"
+              ],
+              [
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 3,
+            "blocks": [
+              [
+                "A"
+              ],
+              [
+                "D",
+                "F"
+              ],
+              [
+                "H"
+              ]
+            ]
+          },
+          {
+            "number": 4,
+            "blocks": [
+              [
+                "C"
+              ],
+              [
+                "E",
+                "G"
+              ],
+              [
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 5,
+            "blocks": [
+              [
+                "A"
+              ],
+              [
+                "D",
+                "F"
+              ],
+              [
+                "H"
+              ]
+            ]
+          },
+          {
+            "number": 6,
+            "blocks": [
+              [
+                "C"
+              ],
+              [
+                "E",
+                "G"
+              ],
+              [
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 7,
+            "blocks": [
+              [
+                "A"
+              ],
+              [
+                "D",
+                "F"
+              ],
+              [
+                "H"
+              ]
+            ]
+          },
+          {
+            "number": 8,
+            "blocks": [
+              [
+                "C"
+              ],
+              [
+                "E",
+                "G"
+              ],
+              [
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 9,
+            "blocks": [
+              [
+                "A"
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                "H"
+              ]
+            ]
+          },
+          {
+            "number": 10,
+            "blocks": [
+              [
+                "C"
+              ],
+              [
+                "E",
+                "G"
+              ],
+              [
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 11,
+            "blocks": [
+              [
+                "A"
+              ],
+              [
+                "D",
+                "F"
+              ],
+              [
+                "H"
+              ]
+            ]
+          }
+        ],
+        "fare_type": "business"
+      },
+      {
+        "name": "Premium economy",
+        "seat_class": "economy",
+        "widths": [
+          2,
+          3,
+          2
+        ],
+        "rows": [
+          {
+            "number": 15,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 16,
+            "blocks": [
+              [
+                "A",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "K"
+              ]
+            ]
+          }
+        ],
+        "fare_type": "premium_economy"
+      },
+      {
+        "name": "Economy",
+        "seat_class": "economy",
+        "widths": [
+          3,
+          3,
+          3
+        ],
+        "rows": [
+          {
+            "number": 20,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 21,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 22,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 23,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 24,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 25,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 26,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 27,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 28,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                null,
+                null,
+                null
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 29,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 30,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 31,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 32,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 33,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 34,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 35,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 36,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 37,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 38,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 39,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 40,
+            "blocks": [
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                "H",
+                "J",
+                "K"
+              ]
+            ]
+          },
+          {
+            "number": 41,
+            "blocks": [
+              [
+                null,
+                null,
+                null
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                null,
+                null,
+                null
+              ]
+            ]
+          },
+          {
+            "number": 42,
+            "blocks": [
+              [
+                null,
+                null,
+                null
+              ],
+              [
+                "D",
+                "F",
+                "G"
+              ],
+              [
+                null,
+                null,
+                null
+              ]
+            ]
+          }
+        ],
+        "fare_type": "economy"
+      }
+    ]
+  }
+]

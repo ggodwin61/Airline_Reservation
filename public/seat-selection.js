@@ -6,7 +6,12 @@
   const active = document.getElementById('active-passenger');
   const feedback = document.getElementById('seat-feedback');
   form.querySelector('.seat-map-controls').hidden = false;
+  const totalLabel = form.querySelector('.seat-total');
   function update() {
+    if (totalLabel) {
+      const selected=selectors.map(selector=>seats.find(seat=>seat.dataset.seatId===selector.value));
+      totalLabel.textContent=selected.every(Boolean) ? 'Group total: '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(selected.reduce((sum,seat)=>sum+Number(seat.dataset.fareCents || 0),0)/100) : 'Choose seats for every passenger to see your group total.';
+    }
     selectors.forEach(selector => {
       [...selector.options].forEach(option => {
         option.disabled = Boolean(option.value && selectors.some(other => other !== selector && other.value === option.value));
@@ -20,7 +25,8 @@
       seat.setAttribute('aria-pressed', String(owner >= 0));
       const state = occupied ? 'Occupied' : owner >= 0 ? `Passenger ${owner + 1}` : 'Available';
       seat.querySelector('.seat-state').textContent = state;
-      seat.setAttribute('aria-label', `Seat ${seat.dataset.seatNumber}, ${state}`);
+      const price=seat.dataset.fareCents ? ', '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(seat.dataset.fareCents)/100) : '';
+      seat.setAttribute('aria-label', `Seat ${seat.dataset.seatNumber}, ${seat.dataset.seatClass || 'economy'}, ${state}${price}`);
     });
   }
   selectors.forEach((selector, index) => {

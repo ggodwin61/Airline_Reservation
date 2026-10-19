@@ -1,4 +1,4 @@
-<% const status = typeof httpStatus === 'number' ? httpStatus : 500; const titles = {400:'Check your request.',401:'Please log in.',403:'Access denied.',404:'We couldn’t find that.',409:'This action is unavailable.',413:'This form is too large.',415:'Use the form provided.'}; const heading = titles[status] || 'Something went wrong.'; %>
+<% const status = typeof httpStatus === 'number' ? httpStatus : 500; const titles = {400:'Check your request.',401:'Please log in.',403:'Access denied.',404:'We couldn’t find that.',409:'This action is unavailable.',413:'This form is too large.',415:'Use the form provided.',429:'Please try again later.'}; const heading = titles[status] || 'Something went wrong.'; %>
 <%- include('partials/head', { title: heading }) %>
 <main id="main-content" tabindex="-1" class="shell inner-page narrow-page"><span class="eyebrow">NORTHSTAR AIR · <%= status %></span><h1><%= heading %></h1><p class="lead" role="alert"><%= message %></p><a class="button" href="/">Back to flights ↗</a></main>
 <%- include('partials/foot') %>

@@ -1,0 +1,12 @@
+            <% passengerValues.forEach((passenger, n) => { %>
+              <fieldset class="passenger-fields"><legend>Passenger <%= n + 1 %></legend>
+                <div class="two-fields">
+                  <label>First name<input name="passenger_<%= n %>_first_name" maxlength="80" required value="<%= passenger.first_name %>"></label>
+                  <label>Last name<input name="passenger_<%= n %>_last_name" maxlength="80" required value="<%= passenger.last_name %>"></label>
+                </div>
+                <div class="two-fields">
+                  <label>Date of birth<input type="date" name="passenger_<%= n %>_date_of_birth" max="<%= today %>" min="1000-01-01" required value="<%= passenger.date_of_birth %>"></label>
+                  <label>Gender (optional)<input name="passenger_<%= n %>_gender" maxlength="40" value="<%= passenger.gender || '' %>"></label>
+                </div>
+              </fieldset>
+            <% }) %>

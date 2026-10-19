@@ -19,12 +19,13 @@
     <% if (booking.status === 'cancelled') { %><p class="form-help">These were your assigned seats. They have been released.</p><% } %>
     <% passengerDetails.forEach((passenger, n) => { %>
       <div class="passenger-ticket"><h3>Passenger <%= n + 1 %> · <%= passenger.first_name %> <%= passenger.last_name %></h3>
-        <div class="detail-row"><span><%= booking.status === 'cancelled' ? 'Historical seat' : 'Assigned seat' %></span><strong><%= passenger.seat_number %> · <%= passenger.seat_class %></strong></div>
+        <div class="detail-row"><span><%= booking.status === 'cancelled' ? 'Historical seat' : 'Assigned seat' %></span><strong><%= passenger.seat_number %> · <%= passenger.cabin_name || passenger.seat_class %></strong></div>
+        <% if(passenger.fare_cents != null){ %><div class="detail-row"><span><%= passenger.cabin_name %> fare at booking</span><strong><%= money(passenger.fare_cents) %></strong></div><% } %>
         <% if (currentUser && booking.user_id === currentUser.id) { %>
           <div class="detail-row"><span>Date of birth</span><strong><%= passenger.date_of_birth || 'Not supplied' %></strong></div>
           <% if (passenger.gender) { %><div class="detail-row"><span>Gender</span><strong><%= passenger.gender %></strong></div><% } %>
         <% } %>
-        <% if (!passenger.details_complete) { %><p class="form-help">Individual passenger details were not collected for this earlier or guest booking.</p><% } %>
+        <% if (!passenger.details_complete) { %><p class="form-help">Individual passenger details were not collected for this earlier booking.</p><% } %>
       </div>
     <% }) %>
   </div>

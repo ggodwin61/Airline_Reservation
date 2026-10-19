@@ -1,6 +1,6 @@
 # Customer booking and cancellation flow
 
-The customer milestone used SQLite schema version 1, better-sqlite3, the authentication/session system, and the existing Northstar Air style. Current version 2 retains the same tables and customer behavior. One booking contains one flight instance and one to six passengers. The later administrator milestone adds management separately and applies a small seat-trigger compatibility migration; this customer flow remains unchanged.
+The customer flow uses MySQL, mysql2, authentication sessions, and the existing Northstar Air interface. One booking contains one flight instance and one to six passengers.
 
 ## 1. Search and choose a departure
 
@@ -14,7 +14,7 @@ Logged-in customers select a traveler count and click **Update passenger forms**
 
 ## 3. Choose one seat per passenger
 
-`views/seats.ejs` displays a dropdown for every passenger and a seat map using only seats belonging to the flight's assigned aircraft. Occupied seats are marked **Occupied** and cannot be chosen. A legend distinguishes available, occupied, and selected seats with text and color. The map displays seats in aircraft order; it does not claim to show exact aisle geometry.
+`views/seats.ejs` displays a dropdown for every passenger and a seat map using only seats belonging to the flight's assigned aircraft. Occupied seats are marked **Occupied** and cannot be chosen. A legend distinguishes available, occupied, and selected seats with text and color. The map groups numbered seat labels into a simulated aircraft cabin with row numbers and a center aisle: A–D uses 2–2 seating, A–F uses 3–3, and A–B uses 1–1. Missing seats remain empty spaces; other seat-label formats fall back to an inventory list. The schematic does not claim a specific real aircraft configuration.
 
 With JavaScript, select a passenger and click an available map seat, or use that passenger's native dropdown. Selected seats display their passenger number. Selecting a seat for one passenger disables it in other dropdowns; clicking a seat already selected for another passenger gives a message. Map controls are keyboard focusable, status feedback is announced through an aria-live region, and occupied buttons are disabled. Without JavaScript, the native dropdowns remain fully usable; the map is a read-only availability display. Server checks still reject duplicate choices.
 
@@ -24,7 +24,7 @@ Passenger details travel in escaped hidden fields to the final POST. They are no
 
 `POST /flights/:id/book` revalidates the passenger count, every required field, and one positive safe-integer seat ID per passenger. The route supplies userId from req.user and calls `createBooking(..., requireManualSeats: true)`.
 
-An immediate SQLite transaction:
+A MySQL transaction locks the departure before checking availability:
 
 1. Reloads the flight and verifies future departure and capacity.
 2. Reloads the user and validates all passenger details.
@@ -64,3 +64,11 @@ Logged-out visitors keep the original contact-name/email/traveler-count form wit
 The customer milestone passed all 54 automated tests; the expanded suite including administrator management now passes 74. The suite covers the complete HTTP middleware/session pipeline in isolated databases: traveler-count forms, validation, aircraft-specific occupancy, manual assignments, duplicate/invalid/wrong-aircraft seats, multi-passenger conflicts, stale availability, forced payment failure, confirmation contents, read-only cancellation confirmation, successful cancellation, seat reuse, history retention, second cancellation, missing CSRF/confirmation, cross-owner/admin denial, expired-session routing, departed-flight cancellation, and refund rollback. Existing authentication, migration, integrity, and concurrent-connection tests remain included. Three additional tests execute the actual seat-selector script against a minimal DOM harness to verify seat-map assignment, duplicate-click rejection, selected-state feedback, dropdown availability updates, and duplicate-submit prevention; this is not a real-browser layout check.
 
 Developer Firefox desktop/mobile checks of seats, keyboard navigation, and customer workflows are recorded in [Testing report](testing-report.md). Physical-device and three-user evaluation remain outstanding. Limits remain: one flight per booking, six travelers, no seat holds, no partial passenger cancellation, guest automatic-seat booking only, and no connecting itineraries. Administrator management is documented separately in [Administrator guide](admin-guide.md).
+
+## Beta booking updates
+
+Guest forms now collect names and birth dates for every passenger, with optional gender, a separate contact and automatic seats. Both customer and guest final submissions carry a session-bound signed token. MySQL serializes that request key and stores the resulting booking reference in the same transaction; retries return the same booking. Reusing a completed form with changed details is rejected. A deliberate new booking requires a new form. Legacy incomplete passenger history is preserved. All displayed flight times are UTC.
+
+## Imported cabins and cabin pricing
+
+Imported configurations display their named airline source, multiple cabin sections and two aisles. Every seat shows its fare, and selecting all passengers updates the group total. Departure price is the Economy base: Premium economy 1.5×, Business 3×, First 5×. These are simulated multipliers. The server checks a signed inventory-price quote and asks for review if prices changed. Each passenger receives a stored fare snapshot. Guest bookings use standard Economy only. See [aircraft configuration details](aircraft-configurations.md).

@@ -51,4 +51,14 @@ function token(response) {
   if (!match) throw new Error('No form token in response');
   return match[1];
 }
-module.exports = { createClient, token };
+function bookingToken(response) {
+  const match = response.html.match(/name="booking_token" value="([a-f0-9]{64}\.[a-f0-9]{64})"/);
+  if (!match) throw new Error('No booking token in response');
+  return match[1];
+}
+function fareQuote(response) {
+  const match=response.html.match(/name="fare_quote" value="([a-f0-9]{64}\.[a-f0-9]{64})"/);
+  if(!match) throw new Error('No fare quote in response');
+  return match[1];
+}
+module.exports = { createClient, token, bookingToken, fareQuote };

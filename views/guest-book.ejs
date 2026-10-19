@@ -1,0 +1,27 @@
+<%- include('partials/head', { title: 'Guest passengers' }) %>
+<main id="main-content" tabindex="-1" class="shell inner-page">
+  <div class="page-heading"><h1>Guest booking</h1><p>Enter every passenger’s details. Economy seats are assigned automatically at the listed base fare. Log in to choose seats in another cabin. Use fictional information for this demo.</p></div>
+  <div class="booking-grid"><section class="panel booking-form">
+    <% if (error) { %><div class="alert" role="alert" tabindex="-1"><%= error %></div><% } %>
+    <form method="get" action="/flights/<%= flight.id %>">
+      <label>Number of travelers<select name="travelers"><% for (let n=1;n<=6;n++) { %><option value="<%= n %>" <%= count===n?'selected':'' %>><%= n %></option><% } %></select></label>
+      <button class="button" type="submit">Update passenger forms</button>
+      <p class="form-help">Updating the count starts a new form. Set it before entering details.</p>
+    </form>
+    <form method="post" action="/flights/<%= flight.id %>/book">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="fare_quote" value="<%= fareQuote %>">
+      <input type="hidden" name="booking_token" value="<%= bookingToken %>">
+      <input type="hidden" name="passenger_count" value="<%= count %>">
+      <fieldset class="passenger-fields"><legend>Booking contact</legend>
+        <label>Contact first name<input name="first_name" maxlength="80" required autocomplete="given-name" value="<%= values.first_name || '' %>"></label>
+        <label>Contact last name<input name="last_name" maxlength="80" required autocomplete="family-name" value="<%= values.last_name || '' %>"></label>
+        <label>Contact email<input name="email" type="email" maxlength="254" required autocomplete="email" value="<%= values.email || '' %>"></label>
+      </fieldset>
+      <%- include('partials/passenger-fields') %>
+      <p class="form-help">Payment is simulated. No money is charged.</p>
+      <button class="button full-button" type="submit" <%= flight.seats_left<count?'disabled':'' %>>Confirm booking</button>
+    </form>
+  </section><%- include('partials/flight-summary', { count }) %></div>
+</main>
+<%- include('partials/foot') %>

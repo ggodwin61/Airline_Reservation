@@ -1,6 +1,6 @@
 # Administrator guide
 
-Northstar Air uses the existing Node.js / Express / EJS interface and SQLite / better-sqlite3 database. Every `/admin` route is protected by the session-based requireAdmin middleware, including create/edit/delete POSTs and booking details. A customer receives 403; an anonymous visitor is redirected to login. All admin POSTs also require the session CSRF token.
+Northstar Air uses the existing Node.js / Express / EJS interface and MySQL / mysql2 database. Every `/admin` route is protected by the session-based requireAdmin middleware, including create/edit/delete POSTs and booking details. A customer receives 403; an anonymous visitor is redirected to login. All admin POSTs also require the session CSRF token.
 
 ## Promote your development account
 
@@ -10,7 +10,7 @@ Register a customer account using your own private password, then run:
 npm run admin:promote -- customer@example.com
 ```
 
-Use the server's DB_PATH if customized. This local development command promotes an existing normalized email in a transaction and refuses NODE_ENV=production. It does not create accounts or reset passwords, and there is no public admin-registration form. Reload your account to see the Admin link. Account role is reloaded from the database on every request. No admin account or password is automatically supplied.
+Use the server's MySQL connection settings. This local development command promotes an existing normalized email in a transaction and refuses NODE_ENV=production. It does not create accounts or reset passwords, and there is no public admin-registration form. Reload your account to see the Admin link. Account role is reloaded from the database on every request. No admin account or password is automatically supplied.
 
 ## Dashboard and navigation
 
@@ -71,7 +71,7 @@ For a future confirmed booking, choose Cancel Booking. `GET /admin/bookings/:ref
 
 The existing database trigger marks the booking cancelled, records cancelled_at through the shared transaction update, releases active allocations, and updates the existing simulated payment status. It retains booking/passenger/junction/payment history and historical seats. A failure rolls back the entire cancellation. No real payment or refund capability is added.
 
-After successful cancellation, a one-time banner identifies that it was performed through the administrator interface and names the acting account. This is session feedback, not a permanent audit record. The existing schema stores cancellation time/status but has no cancellation-actor column; durable actor audit history remains a limitation.
+Successful admin create/edit/delete actions and booking cancellations write an admin_audit row in the same transaction. The record stores actor ID, action, entity, target ID/reference and UTC timestamp. An audit write failure rolls back the action. Review records at /admin/audit, with 50 records per page. History begins with this upgrade; earlier actions have no recorded actor.
 
 ## Integrity safeguards and migration
 
@@ -85,4 +85,12 @@ Before upgrading an existing version-1 database, startup writes a standalone `ai
 
 The full `npm test` run passed all 74 tests. Admin tests cover all section/action authorization, dashboard, every management page, create/edit/validation/uniqueness, successful unused-record deletion, referenced-record deletion denial, aircraft capacity, historical seat edits, route/schedule protection, fare snapshot preservation, booking filters/details, account ownership separation, guest/admin cancellation, repeated/past cancellation rejection, cancellation rollback, CSRF, and version-1 migration/backup/idempotency. The full suite also retains customer booking, seat selection, authentication, migration, and concurrent booking tests.
 
-Developer desktop/mobile checks are recorded in [Testing report](testing-report.md), including remaining browser coverage. Lists show all matching records with no pagination; the dashboard shows only ten recent/upcoming items. Booked schedules/routes/seats must be preserved rather than edited. There is no persistent admin audit trail, user-management UI, connecting itinerary, or real payment gateway.
+Developer desktop/mobile checks are recorded in [Testing report](testing-report.md), including remaining browser coverage. Lists show all matching records with no pagination; the dashboard shows only ten recent/upcoming items. Booked schedules/routes/seats must be preserved rather than edited. There is no user-management UI, connecting itinerary, or real payment gateway. Entity lists remain unpaginated; the audit history is paginated.
+
+## Invited tester account recovery
+
+Verify the account owner through your established invitation contact. Run `npm run account:reset -- account@example.com` on the server and privately deliver the printed code. The tester enters the code, email and new password at `/reset-password`. Codes expire after 30 minutes, are stored only as hashes and can be used once. Issuing another code invalidates previous codes. Resetting revokes previous logins. Do not place codes in issue trackers, shared logs or screenshots. This is an operator-assisted flow; automatic email delivery is not configured.
+
+## Aircraft templates and cabin fares
+
+See [aircraft configurations](aircraft-configurations.md) for importing the A350-900 and 787-9, assigning flights, layout sources and class pricing. Imports create a new aircraft with an audited seat inventory. The departure price is the Economy base; Premium economy is 1.5×, Business 3× and First 5×. Booking totals and passenger price snapshots remain unchanged after later fare edits.
