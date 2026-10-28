@@ -14,7 +14,7 @@ Limits use process memory and reset on restart. Run one application instance for
 
 ## Required before inviting testers
 
-- [ ] Configure MYSQL_TEST_URL with a dedicated account permitted to create/drop isolated test databases; run `npm run test:beta` with zero failures and zero skips.
+- [x] Configure MYSQL_TEST_URL with a dedicated account permitted to create/drop isolated test databases; run `npm run test:beta` with zero failures and zero skips. Developer supplied complete October 28, 2026 output: 108 passed, 0 failed, 0 skipped.
 - [ ] Verify SQLite import against a disposable destination; compare preserved users, bookings, passenger/seat history and payment records. Keep the original backup.
 - [ ] In Chrome and Safari, test registration, login, search, two passengers, distinct seats, confirmation, account history, cancellation and seat release.
 - [ ] Verify admin create/edit operations, protected deletion and admin cancellation with fictional records.
@@ -32,7 +32,7 @@ Invite three actual participants. Give each fictional passenger data and ask the
 
 Beta acceptance: all release checks above complete, no unresolved booking-integrity or access-control defects, and a documented feedback channel. Real payments, connecting itineraries and partial cancellation remain outside scope. Pagination for entity lists remains a tracked improvement; review those choices before expanding beyond invited demo use.
 
-## Current validation limitation
+## Historical validation limitation
 
 On October 19, 2026, this agent session could not connect to the running local MySQL server: the sandbox rejected both TCP and Unix socket connections. Live MySQL, browser, backup/restore, deployment and participant checks remain pending. Do not label those checks complete based on database-independent tests.
 
@@ -41,3 +41,7 @@ On October 19, 2026, this agent session could not connect to the running local M
 Implemented signed booking form tokens with transactional retry keys, full guest passenger details, explicit UTC labels, transactional admin audit history, operator-assisted password recovery and accessible error focus/native validation feedback. `npm test`: 26 passed, 76 skipped, zero failed. Six new MySQL integration tests cover concurrent retries, rollback/retry, authenticated HTTP replay, recovery, audit rollback and additive schema upgrade; they have not executed in this sandbox. Keyboard/screen-reader testing is still required.
 
 Aircraft configuration imports and cabin-based pricing are implemented; see [configuration and fare notes](aircraft-configurations.md). Run the additional MySQL import/pricing tests before beta, including rollback, quote expiry, snapshot preservation and guest Economy assignment.
+
+## Latest developer validation
+
+On October 28, 2026 the developer supplied a complete successful MySQL beta run: 108 passed, zero failed, zero skipped. Web booking/cancellation and seat release were manually checked. An app-created booking synchronized its Confirmed and Cancelled statuses to the website. Remaining unchecked release tasks above still require separate evidence.

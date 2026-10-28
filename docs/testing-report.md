@@ -1,3 +1,13 @@
+# Full MySQL beta validation October 28 2026
+
+The developer ran `npm run test:beta` in Terminal against local MySQL 8.4.11 and supplied the complete output: **108 passed, 0 failed, 0 skipped**, in 16.8 seconds. This is developer-provided execution evidence; the coding sandbox cannot connect to local MySQL. Logged forced SQL failures are expected rollback checks whose tests passed.
+
+Workflow test fixtures retain deterministic Economy seats without randomized demo cabin upgrades or passengers. Dedicated aircraft integration tests still exercise cabin imports, pricing and demo occupancy. This removed fixture interference and reduced the observed full-suite runtime from 707.9 to 16.8 seconds. The beta runner now streams output and still fails if any test is skipped.
+
+The developer reported successful web bookings, booking two passengers, cancellation and released seats becoming available. A reservation made in the native SwiftUI app appeared as Confirmed on the website and changed to Cancelled after cancellation in the app. Three actual participant evaluations, screen-reader checks, backup/restore and deployment verification remain outstanding.
+
+The sections below record earlier validation and limitations at their respective dates.
+
 # Quick demo departure validation
 
 Current suite: 27 passed, 77 skipped, zero failed. Added UTC rollover checks and MySQL coverage for the CSRF-protected quick-start action, concurrent retries and bookable aircraft inventory. MySQL coverage remains pending. The action creates a separate demo flight and returns an existing upcoming demo departure on retry.

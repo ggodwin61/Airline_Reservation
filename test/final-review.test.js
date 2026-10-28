@@ -51,7 +51,7 @@ test('registration and guest booking reject malformed email dots and domain labe
     assert.equal(response.status,400);assert.match(response.html,/valid email/);
     const guestPage=await client.get('/flights/1');
     const guest=await client.post('/flights/1/book',{_csrf:csrf,booking_token:bookingToken(guestPage),fare_quote:fareQuote(guestPage),first_name:'Demo',last_name:'User',email,passengers:'1'});
-    assert.equal(guest.status,400);assert.match(guest.html,/valid email/);
+    assert.equal(guest.status,400);assert.match(guest.html,/valid contact name and email address/);
   }
   assert.equal((await db.prepare('SELECT count(*) count FROM users').get()).count,0);
   assert.equal((await db.prepare('SELECT count(*) count FROM bookings').get()).count,0);

@@ -111,7 +111,7 @@ async function extendDemoSchedule(db, endDate = `${new Date().getUTCFullYear()}-
   }).immediate());
 }
 
-async function openDatabase(options = {}, { seedDemo = process.env.SEED_DEMO !== '0' } = {}) {
+async function openDatabase(options = {}, { seedDemo = process.env.SEED_DEMO !== '0', populateDemoCabins = true } = {}) {
   if (typeof options !== 'object' || options === null) throw new Error('Use MySQL connection options, not a SQLite filename.');
   const mysql = require('mysql2/promise');
   const { createDatabase, connectionOptions } = require('./mysql-client');
@@ -126,6 +126,10 @@ async function openDatabase(options = {}, { seedDemo = process.env.SEED_DEMO !==
     if (seedDemo) await db.transaction(async () => {
       await db.prepare('SELECT version FROM schema_migrations WHERE version=1 FOR UPDATE').get();
       await seed(db);
+      if (populateDemoCabins) {
+        await require('./demo-aircraft').assignDemoAircraft(db);
+        await require('./demo-occupancy').seedDemoOccupancy(db);
+      }
     }).immediate();
     return db;
   } catch (error) { await db.close(); throw error; }

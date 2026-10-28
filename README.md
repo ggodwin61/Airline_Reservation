@@ -94,7 +94,7 @@ Driver/transaction unit tests and browser seat-selection tests run without a dat
 MYSQL_TEST_URL='mysql://test_user:password@127.0.0.1:3306/mysql' npm test
 ```
 
-Each integration fixture creates and drops its own randomly named `airline_test_*` database. Never use production credentials. Migration-workspace result: **27 passed, 77 skipped, 0 failed**; live MySQL validation remains pending. Earlier SQLite browser/test results in `docs/testing-report.md` are historical.
+Each integration fixture creates and drops its own randomly named `airline_test_*` database. Never use production credentials. Latest full MySQL beta validation, run by the developer on October 28, 2026: **108 passed, 0 skipped, 0 failed**, in 16.8 seconds. Earlier results in `docs/testing-report.md` are historical.
 
 ## Architecture
 
@@ -110,7 +110,7 @@ The `github-ready/airline-reservation` copy contains the same source changes. Ex
 
 ## Alpha to beta release gate
 
-See [beta readiness](docs/beta-readiness.md) for the required release checks and participant tasks. Run `npm run test:beta` with MYSQL_TEST_URL configured; it fails if integration tests are skipped. Current local verification: 27 passed, 77 skipped, zero failed. Live MySQL validation remains pending because this agent session cannot access the local server.
+See [beta readiness](docs/beta-readiness.md) for the required release checks and participant tasks. Run `npm run test:beta` with MYSQL_TEST_URL configured; it fails if integration tests are skipped. Developer-run full MySQL verification: **108 passed, 0 skipped, 0 failed**. Browser, accessibility, recovery and participant checks remain separate release requirements.
 
 Login and registration share 20 submissions per IP per 15 minutes. Guest retrieval is limited to 30 attempts per IP per 15 minutes. These limits support a single application instance; see the beta notes before deployment.
 
@@ -133,3 +133,7 @@ Departure price is the Economy base fare. Demo pricing applies 1× Economy, 1.5�
 Premium economy retains the existing economy seat class in the core schema, with its own cabin name and fare category in the configuration and fare snapshot. Imported seat inventories are fixed; import a separate aircraft for a different arrangement. Startup adds MySQL migrations 3 (aircraft configuration snapshots) and 4 (passenger fare snapshots). Back up before the first upgraded start.
 
 For a quick test, open an imported aircraft and click **Create demo flight and try seats**. This creates a tomorrow 10:00 UTC departure with a six-hour duration and $289 Economy base fare, using JFK–LAX when available or the first two airports. It opens the passenger form directly. Repeating the action reuses the same upcoming demo flight. Custom flight/departure forms remain available.
+
+## Native iPhone app
+
+The native SwiftUI client is in `ios/`. See [iPhone setup](ios/README.md) for Xcode simulator instructions. It shares accounts, flights and reservations with the web application through `mobile-api.js`. The developer verified an app-created reservation appeared as Confirmed on the website and changed to Cancelled after cancellation in the app. Developer web checks also verified booking two passengers and seat release after cancellation. These checks do not replace the required three participant evaluations.

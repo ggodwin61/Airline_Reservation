@@ -75,6 +75,7 @@ function csrfProtection(req, res, next) {
     const expected = req.session.csrfToken;
     if (typeof supplied !== 'string' || !/^[a-f0-9]{64}$/.test(supplied) ||
       !crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))) {
+      if (req.path.startsWith('/api/')) return res.status(403).json({ error: 'Your session expired. Reload and try again.' });
       return res.status(403).render('error', { message: 'This form has expired. Reload the page and try again.' });
     }
   }

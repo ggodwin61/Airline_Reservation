@@ -20,6 +20,29 @@ async function setup(t,templateId='jal-a350-900-x11'){
   return {db,client,adminId,aircraftId,instance,service,importer};
 }
 const passenger=seat=>({first_name:'Demo',last_name:'Traveler',date_of_birth:'2000-01-01',seat_id:seat.id});
+test('booked legacy demo aircraft expand without changing seats and fill to 75 percent once',async t=>{
+  const {db,service,adminId}=await setup(t);
+  const {assignDemoAircraft}=require('../demo-aircraft');
+  const {seedDemoOccupancy}=require('../demo-occupancy');
+  const airports=await db.prepare('SELECT id FROM airports ORDER BY id').all();
+  const aircraft=Number((await db.prepare("INSERT INTO aircraft(model,registration_number,seat_capacity) VALUES ('Demo aircraft','DEMO-LEGACY',24)").run()).lastInsertRowid);
+  for(let n=0;n<24;n++) await db.prepare("INSERT INTO seats(aircraft_id,seat_number,seat_class) VALUES (?,?,'economy')").run(aircraft,`${Math.floor(n/4)+1}${'ABCD'[n%4]}`);
+  const flight=Number((await db.prepare('INSERT INTO flights(flight_no,origin_airport_id,destination_airport_id,aircraft_id) VALUES (?,?,?,?)').run('NS 901',airports[0].id,airports[1].id,aircraft)).lastInsertRowid);
+  const instance=Number((await db.prepare('INSERT INTO flight_instances(flight_id,departure,arrival,price_cents) VALUES (?,?,?,?)').run(flight,'2099-01-02T10:00','2099-01-02T14:00',10000)).lastInsertRowid);
+  const original=(await service.getSeats(instance))[0];
+  const booking=await service.createBooking({userId:adminId,flightInstanceId:instance,passengers:[passenger(original)],requireManualSeats:true});
+  await seedDemoOccupancy(db);
+  await assignDemoAircraft(db);
+  await seedDemoOccupancy(db);
+  const seats=await service.getSeats(instance);
+  assert.equal(seats.length,76);
+  assert.equal(seats.filter(seat=>seat.occupied).length,57);
+  assert.equal((await service.getFlight(instance)).aircraft_model,'Embraer 175');
+  assert.equal((await service.getPassengerDetails(booking.id))[0].seat_number,original.seat_number);
+  assert.equal(seats.find(seat=>seat.id===original.id).occupied,1);
+  await seedDemoOccupancy(db);
+  assert.equal((await service.getSeats(instance)).filter(seat=>seat.occupied).length,57);
+});
 test('aircraft import creates verified inventory, rejects duplicates and locks the configuration',async t=>{
   const {db,aircraftId,importer,adminId}=await setup(t);const admin=createAdminService(db);
   assert.equal((await db.prepare('SELECT count(*) count FROM seats WHERE aircraft_id=?').get(aircraftId)).count,369);

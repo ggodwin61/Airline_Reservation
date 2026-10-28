@@ -11,7 +11,9 @@ async function openDatabase({ seedDemo = true } = {}) {
   let db;
   try {
     await admin.query(`CREATE DATABASE \`${name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs`);
-    db = await openApplicationDatabase({ ...options, database: name }, { seedDemo });
+    // Workflow fixtures need empty, deterministic Economy inventories. Cabin
+    // upgrades and randomized demo passengers have their own integration tests.
+    db = await openApplicationDatabase({ ...options, database: name }, { seedDemo, populateDemoCabins: false });
   } catch (error) {
     await admin.query(`DROP DATABASE IF EXISTS \`${name}\``);
     await admin.end();

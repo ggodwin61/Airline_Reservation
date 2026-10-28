@@ -44,7 +44,7 @@ function createApp({ db, sessionStore, sessionSecret = process.env.SESSION_SECRE
   const lookupLimit = createRateLimit({ limit: 30, windowMs: 15 * 60 * 1000 });
   app.use((req, res, next) => {
     const route = req.path.toLowerCase().replace(/\/+$/, '');
-    if (req.method === 'POST' && ['/login', '/register', '/reset-password'].includes(route)) return authLimit(req, res, next);
+    if (req.method === 'POST' && ['/login', '/register', '/reset-password', '/api/mobile/login', '/api/mobile/register'].includes(route)) return authLimit(req, res, next);
     if ((req.method === 'POST' && route === '/manage') ||
         (req.method === 'GET' && route.startsWith('/booking/'))) return lookupLimit(req, res, next);
     next();
@@ -61,6 +61,7 @@ function createApp({ db, sessionStore, sessionSecret = process.env.SESSION_SECRE
     next();
   });
   app.use(csrfProtection);
+  app.use('/api/mobile', require('./mobile-api').createMobileAPI({ db, auth, reservations }));
   app.use((req, res, next) => {
     res.locals.bookingToken = issueBookingToken(req.session.csrfToken);
     next();
@@ -329,6 +330,7 @@ function createApp({ db, sessionStore, sessionSecret = process.env.SESSION_SECRE
       location: production ? undefined : String(error.stack || '').split('\n').slice(1,3).join('\n')
     });
     const messages = {400:'The request could not be read. Reload the form and try again.',413:'The submitted form is too large. Use shorter values and try again.',415:'Submit this request using the form provided on the site.'};
+    if (req.path.startsWith('/api/')) return res.status(status).json({ error: messages[status] || 'Something went wrong. Please try again.' });
     res.status(status).render('error', { message: messages[status] || 'Something went wrong. Please try again.' });
   });
   return app;
