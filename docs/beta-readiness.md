@@ -49,3 +49,7 @@ On October 28, 2026 the developer supplied a complete successful MySQL beta run:
 ## Developer update — November 17, 2026
 
 The developer confirmed browser and accessibility checks are complete, with browser testing in Safari and Firefox. This supersedes earlier notes listing those checks as outstanding. Migrating old SQLite data is not required for project completion. Backup/restore verification for the current MySQL database remains a separate release check.
+
+## Final full suite verification
+
+The developer subsequently ran the updated suite in the configured main project and reported 110 passed, 0 failed, 0 skipped, 0 cancelled and 0 todo. Final automated validation, including the SQL demo seed test, is complete. See evidence/final-mysql-tests.txt for the result summary.

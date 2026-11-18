@@ -1,3 +1,7 @@
+# Final full suite result
+
+The developer subsequently ran the final updated suite in the configured main project and reported **110 passed, 0 failed, 0 skipped, 0 cancelled, 0 todo**. This supersedes earlier pending final-MySQL notes. See evidence/final-mysql-tests.txt for the reported summary; no full TAP transcript was supplied.
+
 # Final completion update November 17 2026
 
 The developer confirmed Safari/Firefox and accessibility checks complete and all three participant evaluations completed and submitted. Current database-independent validation is 31 passed, 79 skipped, zero failed. A fresh full MySQL attempt was blocked by sandbox EPERM; the historical 108-pass beta result below is not a new execution. See [final validation](evidence/final-validation.md) for current checks. Public hosting and old-data migration are not required.

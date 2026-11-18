@@ -7,7 +7,7 @@ The course does not require public application hosting, commercial payment proce
 1. Start MySQL and run npm start from this project. Open http://localhost:3001. The current server has been started during final preparation; if it is already running, use it rather than launching a second copy on the same port.
 2. Use fictional data. Register a customer with a private password. For administrator access, register a separate local account and run npm run admin:promote -- its-email@example.com, then log in. There are no public default passwords.
 3. Choose a future flight. If necessary, run npm run schedule:extend -- 2026-12-31, or use Admin → Aircraft templates → Create demo flight and try seats. The quick demo creates a departure tomorrow.
-4. Before recording, run npm run test:beta in your normal Terminal. MYSQL_TEST_URL must refer to the dedicated test account. The final suite has 110 tests including the new SQL seed check; require zero failures and zero skips. Save the output in docs/evidence/final-mysql-tests.txt. The coding sandbox cannot independently run these MySQL checks.
+4. Final automated checks are complete: the developer reported npm run test:beta finished with 110 passed and zero failures, skips, cancellations or todo. The summary is saved in docs/evidence/final-mysql-tests.txt. Rerun the suite only if application code changes before recording.
 5. Keep .env, passwords and recovery codes off screen. Use a fresh terminal view containing only commands safe to show.
 
 ## Presentation sequence from the assignment

@@ -56,6 +56,6 @@ Single-flight bookings, six travelers, no temporary holds, no partial cancellati
 
 The developer confirmed three user evaluations completed and submitted, and Safari/Firefox and accessibility checks complete on November 17. The repository has alpha/beta/production tags and all five Word reports are now included. Resume/video publication and the final local verification are tracked in docs/recording-guide.md and docs/evidence/final-validation.md. No participant details or results are invented.
 
-Final local validation: 31 passed, 79 MySQL-dependent tests skipped, zero failed. The historical developer-run full beta result is 108 passed, zero failed/skipped. The current full suite has 110 tests and requires local MySQL validation. Migration of old data is outside the final scope.
+Final local validation: 31 passed, 79 MySQL-dependent tests skipped, zero failed. The historical developer-run full beta result is 108 passed, zero failed/skipped. The developer subsequently verified the complete current suite: 110 passed, zero failed/skipped/cancelled/todo. Migration of old data is outside the final scope.
 
 Published A350-900 and 787-9 configurations can now be imported from Admin as new aircraft. Multi-cabin maps show different demo fares; passenger fare snapshots and signed inventory quotes protect price history. See aircraft-configurations.md for sources, limitations and validation.

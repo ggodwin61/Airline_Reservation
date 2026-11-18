@@ -2,6 +2,8 @@
 
 ## Observed results
 
+- **Final full MySQL suite: 110 passed, zero failed/skipped/cancelled/todo**, reported by the developer after running npm run test:beta in the main project. The result summary is in final-mysql-tests.txt; a complete TAP transcript was not supplied. This completes final automated validation, including the SQL seed repeat-import check.
+
 - Database-independent suite: **31 passed, 79 skipped, zero failed**, 110 tests total. Run with MYSQL_TEST_URL unset so integration cases are explicitly skipped. Full output: final-local-tests.txt.
 - Source validation: **52 JavaScript files and 30 EJS templates compiled without syntax errors**. Output: final-source-check.txt.
 - Application startup: npm start loaded the configured MySQL database and announced Northstar Air at http://localhost:3001. This establishes startup, not completion of all final HTTP/database tests.
@@ -11,7 +13,7 @@
 
 ## Checks requiring the normal local environment
 
-A fresh full MySQL attempt encountered EPERM connecting to 127.0.0.1:3306 inside the coding sandbox: 31 local cases passed, 79 database-dependent cases failed to connect, zero skipped. This is an unsuccessful run and cannot replace full MySQL validation. Run npm run test:beta in a normal Terminal with the dedicated MYSQL_TEST_URL, save its complete output here as final-mysql-tests.txt, and require 110 passed, zero failed/skipped before calling the updated suite fully verified. If a case fails, preserve the output for correction.
+A fresh full MySQL attempt encountered EPERM connecting to 127.0.0.1:3306 inside the coding sandbox: 31 local cases passed, 79 database-dependent cases failed to connect, zero skipped. That sandbox attempt was unsuccessful. The developer subsequently completed the full suite in the normal Terminal with 110 passed and zero failed/skipped; the summary above supersedes the earlier pending final-test status.
 
 The historical October 28 developer-supplied full beta run passed 108 tests with zero failures/skips. It predates the two final release tests, including the new seed.sql repeat-import test.
 
@@ -21,7 +23,7 @@ A fresh temporary npm ci --offline attempt failed because wrappy was missing fro
 
 Run npm run submission:package to create dist/Northstar-Air-Submission.zip. ZIP validation checks the required five reports, source, SQL files and logs, verifies SHA256SUMS.txt, and rejects .env, databases, node_modules, Git metadata, Xcode build/user output and nested archives. Actual ZIP verification output is saved as package-check.txt after generation.
 
-The existing alpha, beta and production tags remain unchanged. The local completion commit identifies later refinements; they must not be represented as existing in the historical production snapshot. No new release tag has been created while final MySQL verification is pending. The completion commit is saved locally in github-ready/airline-reservation. A command-line push failed because the sandbox could not resolve github.com. The connected GitHub read confirmed main still points to the earlier 1d2e8af snapshot; final source publication remains pending verification.
+The existing alpha, beta and production tags remain unchanged. The local completion commit identifies later refinements; they must not be represented as existing in the historical production snapshot. The full MySQL suite is now verified by the developer; no historical tags have been moved. The completion commit is saved locally in github-ready/airline-reservation. A command-line push failed because the sandbox could not resolve github.com. The connected GitHub read confirmed main still points to the earlier 1d2e8af snapshot; that read predates any subsequent developer push, so current remote publication is not asserted here.
 
 ## After recording
 

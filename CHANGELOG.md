@@ -5,7 +5,7 @@
 These changes follow the existing production tag; that historical tag has not been moved.
 
 - Printable confirmed/cancelled reservations: a Print / save confirmation action opens the browser print dialog. Print styles hide navigation and action buttons, retain passenger seats, original totals and payment status, and identify fictional records and UTC times. Previously there was no dedicated print action or receipt styling. No database changes.
-- Portable SQL demo inventory: seed.sql adds an eight-seat fictional aircraft, Atlanta–Dallas route, and three upcoming departures using relative UTC dates. Repeat imports skip existing inventory and preserve bookings. Previously demo data existed only in JavaScript startup. The normal richer startup seed remains available. A new MySQL integration test checks repeat imports; execution is pending local MySQL access.
+- Portable SQL demo inventory: seed.sql adds an eight-seat fictional aircraft, Atlanta–Dallas route, and three upcoming departures using relative UTC dates. Repeat imports skip existing inventory and preserve bookings. Previously demo data existed only in JavaScript startup. The normal richer startup seed remains available. The repeat-import integration test passed in the developer-reported final full run: 110 passed, zero failed/skipped/cancelled/todo.
 - Repeatable submission packaging: npm run submission:package assembles all five reports, runnable source, schemas, demo seed, tests and documentation with SHA256SUMS.txt. It excludes .env, personal databases, dependencies, Git metadata and build output. Previously the submission had to be assembled manually. ZIP contents and checksums are verified separately during final preparation.
 
 ## Existing production snapshot — 1d2e8af

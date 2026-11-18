@@ -15,3 +15,7 @@ This log records available evidence from the current completion session and iden
 ## Historical development evidence
 
 The nested repository preserves meaningful source snapshots and the alpha, beta and production tags. docs/testing-report.md records the developer-supplied October 28 full MySQL run, rollback/concurrency coverage and prior developer checks. The original Codex conversations are not exported here. This retrospective log does not substitute invented transcripts for those sessions.
+
+## Final developer verification
+
+After initially running the command from the unconfigured GitHub copy, the developer changed to the main project with its private .env and dedicated MYSQL_TEST_URL. They reported npm run test:beta completed with 110 passed, 0 failed, 0 skipped, 0 cancelled and 0 todo. This completes the final automated suite, including the new seed repeat-import test. The saved final-mysql-tests.txt is a developer-supplied summary, not a full execution transcript. Reports and the submission ZIP were refreshed to include this result.
