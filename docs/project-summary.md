@@ -54,8 +54,8 @@ Forms have labels, native keyboard controls, readable errors, a shared skip link
 
 Single-flight bookings, six travelers, no temporary holds, no partial cancellation, UTC-only schedules and no pagination for entity lists. There is no email verification or automatic recovery email delivery. Guest passenger details, transactional admin audit records, operator-assisted password recovery and per-process rate limits are now implemented. Further browser/OS and assistive-technology testing remains prudent; responsive emulation is not a physical-device test.
 
-The project has not been evaluated by three actual users, published to GitHub, tagged alpha/beta/production, or supplied with the required Word reports, resume, and YouTube presentation. Those are separate course deliverables. No participants, ratings, publication links, or historical version evidence are fabricated here.
+The developer confirmed three user evaluations completed and submitted, and Safari/Firefox and accessibility checks complete on November 17. The repository has alpha/beta/production tags and all five Word reports are now included. Resume/video publication and the final local verification are tracked in docs/recording-guide.md and docs/evidence/final-validation.md. No participant details or results are invented.
 
-MySQL migration validation: 26 database-independent tests passed; 76 MySQL integration tests were skipped pending MYSQL_TEST_URL. See README for setup and import instructions.
+Final local validation: 31 passed, 79 MySQL-dependent tests skipped, zero failed. The historical developer-run full beta result is 108 passed, zero failed/skipped. The current full suite has 110 tests and requires local MySQL validation. Migration of old data is outside the final scope.
 
 Published A350-900 and 787-9 configurations can now be imported from Admin as new aircraft. Multi-cabin maps show different demo fares; passenger fare snapshots and signed inventory quotes protect price history. See aircraft-configurations.md for sources, limitations and validation.

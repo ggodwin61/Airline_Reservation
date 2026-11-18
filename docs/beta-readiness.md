@@ -1,6 +1,6 @@
 # Beta readiness
 
-The release target is an invited-user classroom demo with fictional passenger data and simulated payments. This checklist is a release gate, not a claim of completed validation.
+The release target is an invited-user classroom demo with fictional passenger data and simulated payments. This historical invited-beta checklist includes operational checks beyond the final course requirements. The final submission scope and current evidence are recorded in recording-guide.md and evidence/final-validation.md.
 
 ## Completed in the current source
 
@@ -15,12 +15,12 @@ Limits use process memory and reset on restart. Run one application instance for
 ## Required before inviting testers
 
 - [x] Configure MYSQL_TEST_URL with a dedicated account permitted to create/drop isolated test databases; run `npm run test:beta` with zero failures and zero skips. Developer supplied complete October 28, 2026 output: 108 passed, 0 failed, 0 skipped.
-- [ ] Verify SQLite import against a disposable destination; compare preserved users, bookings, passenger/seat history and payment records. Keep the original backup.
-- [ ] In Chrome and Safari, test registration, login, search, two passengers, distinct seats, confirmation, account history, cancellation and seat release.
+- Not applicable: migration of old SQLite data is outside the final project scope, as confirmed by the developer on November 17, 2026.
+- [x] Browser workflow checks completed in Safari and Firefox, as reported by the developer on November 17, 2026.
 - [ ] Verify admin create/edit operations, protected deletion and admin cancellation with fictional records.
 - [ ] Retry/double-submit a booking and confirm it cannot create an unintended duplicate; resolve any failure before beta.
-- [ ] Complete the booking flow with keyboard only and a screen reader; inspect a narrow mobile viewport.
-- [ ] Deploy one instance behind HTTPS; verify Secure cookies and client-IP handling.
+- [x] Accessibility checks completed, as reported by the developer on November 17, 2026. Individual assistive-technology and viewport results were not separately supplied.
+- Not required for the course submission: the Airline Reservation System Final Term Project guidelines were reviewed on November 17, 2026 and do not require public application hosting or HTTPS deployment. They require a runnable ZIP, accessible GitHub repository and accessible YouTube presentation. HTTPS and proxy verification apply only to an optional hosted release.
 - [ ] Take a MySQL backup, restore it to a disposable database and verify booking records.
 - [ ] Verify sanitized error logging and recovery after an application restart/database outage.
 - [x] Implement and document operator-assisted recovery for invited testers; verify the full reset flow against live MySQL before release.
@@ -28,7 +28,7 @@ Limits use process memory and reset on restart. Run one application instance for
 
 ## Tester tasks
 
-Invite three actual participants. Give each fictional passenger data and ask them to register, find a flight, book two travelers, choose seats, retrieve their booking and cancel it. Record task completion, confusing steps, device/browser and actual feedback. Record bugs with reproduction steps, expected/actual behavior and severity. Do not collect real passenger/payment information.
+The developer confirmed on November 17, 2026 that all three participant evaluations are complete and have been submitted. Participants had limited technical experience. The submitted evaluations are the evidence of their feedback; no additional task results, ratings or participant details are asserted here. This supersedes earlier notes listing the three evaluations as outstanding.
 
 Beta acceptance: all release checks above complete, no unresolved booking-integrity or access-control defects, and a documented feedback channel. Real payments, connecting itineraries and partial cancellation remain outside scope. Pagination for entity lists remains a tracked improvement; review those choices before expanding beyond invited demo use.
 
@@ -45,3 +45,7 @@ Aircraft configuration imports and cabin-based pricing are implemented; see [con
 ## Latest developer validation
 
 On October 28, 2026 the developer supplied a complete successful MySQL beta run: 108 passed, zero failed, zero skipped. Web booking/cancellation and seat release were manually checked. An app-created booking synchronized its Confirmed and Cancelled statuses to the website. Remaining unchecked release tasks above still require separate evidence.
+
+## Developer update — November 17, 2026
+
+The developer confirmed browser and accessibility checks are complete, with browser testing in Safari and Firefox. This supersedes earlier notes listing those checks as outstanding. Migrating old SQLite data is not required for project completion. Backup/restore verification for the current MySQL database remains a separate release check.

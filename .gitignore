@@ -1,4 +1,5 @@
 node_modules/
+dist/
 airline.db
 airline.db-shm
 airline.db-wal

@@ -1,0 +1,6 @@
+Clean directory: /private/tmp/northstar-clean-n5o_z2fj
+Command: npm ci --offline --no-audit --no-fund
+Exit code: 1
+npm error code ENOTCACHED
+npm error request to https://registry.npmjs.org/wrappy failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: /private/tmp/northstar-npm-logs/2026-11-18T02_44_12_530Z-debug-0.log

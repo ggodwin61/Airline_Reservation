@@ -4,6 +4,8 @@
   <p class="lead"><%= booking.status === 'cancelled' ? 'This reservation was cancelled. Your booking history remains available.' : 'Your trip is on the calendar. Keep this reference handy to look up your booking.' %></p>
   <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
   <div class="reference-box"><span>BOOKING REFERENCE</span><strong><%= booking.reference %></strong></div>
+  <p class="confirmation-print-note">Northstar Air · Fictional reservation · Simulated payment · All times UTC</p>
+  <button class="button print-confirmation" type="button" data-print-confirmation>Print / save confirmation</button>
   <div class="panel confirmation-details">
     <h2>Trip details</h2>
     <div class="detail-row"><span>Status</span><strong><%= booking.status === 'cancelled' ? 'Cancelled' : 'Confirmed' %></strong></div>
@@ -35,4 +37,5 @@
   <% } %>
   <a class="button" href="/#flights">Explore more flights ↗</a>
 </main>
+<script src="/confirmation.js" defer></script>
 <%- include('partials/foot') %>

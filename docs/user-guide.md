@@ -6,7 +6,7 @@ Use fictional names and passenger information. The app never collects payment ca
 
 Choose Register. Enter first/last name, email, password, and matching confirmation. Names and email are required. Email is normalized, and duplicate registrations are rejected. Use at least eight password characters (maximum 72 UTF-8 bytes). After registration, log in with the same email/password. Your account shows your name, email, and owned bookings. Logout ends the session.
 
-There are no supplied passwords. Forgotten-password and email-verification workflows are not implemented. If the server says a form expired, reload it before submitting again; if your session expired, log in again.
+There are no supplied passwords. For forgotten passwords, ask the project operator for a one-time recovery code and redeem it at /reset-password. Automatic recovery email and email verification are not configured. If the server says a form expired, reload it before submitting again; if your session expired, log in again.
 
 ## Search for a flight
 
@@ -63,3 +63,7 @@ On small screens, tab/click into a wide table's scroll region and scroll horizon
 Guest booking now asks for a separate booking contact and complete details for every passenger. Set the traveler count before filling the form; changing it starts a new form. Guest seats are assigned automatically. Final form retries return the original booking rather than creating another reservation. Start a new form only when you intend a separate booking. All flight times are explicitly UTC.
 
 If you forget your password, use the Forgot your password link and contact the person who invited you to the beta. They verify your identity and privately issue a reset code. Enter your email, code and new password at /reset-password within 30 minutes. The code works once, and previous sessions are signed out.
+
+## Save a confirmation
+
+Open a confirmed or cancelled reservation and select Print / save confirmation. Choose the browser’s PDF destination to retain a copy. The receipt includes the reference, seats, original total and simulated payment/refund status.

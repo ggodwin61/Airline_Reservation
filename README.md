@@ -110,7 +110,7 @@ The `github-ready/airline-reservation` copy contains the same source changes. Ex
 
 ## Alpha to beta release gate
 
-See [beta readiness](docs/beta-readiness.md) for the required release checks and participant tasks. Run `npm run test:beta` with MYSQL_TEST_URL configured; it fails if integration tests are skipped. Developer-run full MySQL verification: **108 passed, 0 skipped, 0 failed**. Browser, accessibility, recovery and participant checks remain separate release requirements.
+See [beta readiness](docs/beta-readiness.md) for the required release checks and participant tasks. Run `npm run test:beta` with MYSQL_TEST_URL configured; it fails if integration tests are skipped. Developer-run full MySQL verification: **108 passed, 0 skipped, 0 failed**. The developer confirmed Safari/Firefox and accessibility checks and all three submitted participant evaluations complete on November 17. See docs/evidence/final-validation.md for the final preparation results.
 
 Login and registration share 20 submissions per IP per 15 minutes. Guest retrieval is limited to 30 attempts per IP per 15 minutes. These limits support a single application instance; see the beta notes before deployment.
 
@@ -137,3 +137,15 @@ For a quick test, open an imported aircraft and click **Create demo flight and t
 ## Native iPhone app
 
 The native SwiftUI client is in `ios/`. See [iPhone setup](ios/README.md) for Xcode simulator instructions. It shares accounts, flights and reservations with the web application through `mobile-api.js`. The developer verified an app-created reservation appeared as Confirmed on the website and changed to Cancelled after cancellation in the app. Developer web checks also verified booking two passengers and seat release after cancellation. These checks do not replace the required three participant evaluations.
+
+## Final classroom submission
+
+All five stage reports are included. Problem_Definition.docx and Problem_Analysis.docx are unchanged copies of the submitted originals. The final assignment does not require public application hosting or migration of old SQLite data. See [recording guide](docs/recording-guide.md) for the video sequence and final commands.
+
+Confirmed and cancelled reservation pages now include **Print / save confirmation**. The print layout preserves reference, traveler seats, original fare and simulated payment/refund status while hiding navigation and action buttons. Use the browser Print dialog to print or save a PDF.
+
+The optional **seed.sql** supplies a small fictional Atlanta–Dallas route with three upcoming departures. Initialize the schema by starting the application once, stop it, then import with `mysql -u airline -p airline_reservation < seed.sql`. Normal startup already provides richer demo inventory; importing the SQL seed is optional. The SQL seed is repeatable and does not replace customer data. Register your own local accounts and use the documented admin promotion command; no passwords are distributed.
+
+Run `npm run submission:package` to create `dist/Northstar-Air-Submission.zip`. The package contains runnable source, rendered-HTML EJS templates, all schema files, seed.sql, five reports, test evidence, development/change logs, recording notes and SHA256SUMS.txt. It excludes secrets, local databases, dependencies, Git metadata and Xcode build/user files. The script uses the ZIP utility included with macOS. Add the real YouTube URL to Links.txt after recording, update the separate resume, and regenerate the ZIP before submission.
+
+Version history and the three final refinements are recorded in [CHANGELOG.md](CHANGELOG.md). The historical alpha, beta and production tags are preserved. See [Codex development log](CODEX_DEVELOPMENT_LOG.md) for available prompts, generated changes, errors, corrections and validation evidence. Existing screenshots/wireframes and the interface inventory are included in Solution_Synthesis.docx.

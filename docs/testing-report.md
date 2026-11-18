@@ -1,3 +1,7 @@
+# Final completion update November 17 2026
+
+The developer confirmed Safari/Firefox and accessibility checks complete and all three participant evaluations completed and submitted. Current database-independent validation is 31 passed, 79 skipped, zero failed. A fresh full MySQL attempt was blocked by sandbox EPERM; the historical 108-pass beta result below is not a new execution. See [final validation](evidence/final-validation.md) for current checks. Public hosting and old-data migration are not required.
+
 # Full MySQL beta validation October 28 2026
 
 The developer ran `npm run test:beta` in Terminal against local MySQL 8.4.11 and supplied the complete output: **108 passed, 0 failed, 0 skipped**, in 16.8 seconds. This is developer-provided execution evidence; the coding sandbox cannot connect to local MySQL. Logged forced SQL failures are expected rollback checks whose tests passed.

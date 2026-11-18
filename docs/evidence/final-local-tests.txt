@@ -1,0 +1,122 @@
+
+> airline-reservation@1.0.0 test
+> node --env-file-if-exists=.env --test test/*.test.js
+
+﹣ customers and anonymous users are denied from every admin section and action (1.048458ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ admin dashboard shows all counts, recent bookings and upcoming departures (0.082542ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ all management list, create, view, edit and delete confirmation pages render (0.049625ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ airport create/edit normalize code and customer search uses maintained airport records (0.051042ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ duplicate airport code is rejected with a useful message and no extra row (0.051542ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ referenced airport deletion is protected while unused airport deletion requires confirmation (0.054875ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ aircraft create/edit normalize registration and preserve capacity safeguards (0.04325ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ duplicate aircraft registration and referenced aircraft deletion are rejected (0.040458ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ seat create/edit allows unused identity updates and rejects duplicate numbers and capacity overflow (0.058125ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ booked seats cannot be deleted, renamed or reclassified even after cancellation (0.101ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ reusable flight create/edit normalizes flight number and validates route and references (0.05775ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ dependent reusable flight deletion and historical number/route/aircraft edits are blocked (0.052042ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ dated departure create/edit stores exact integer cents and enforces valid date ordering (0.048083ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ departure history prevents deletion/schedule changes but fare updates preserve booked total (0.04025ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ bookings can be filtered by reference, customer/email, flight and status using literal SQL-safe values (0.037083ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ admin booking detail shows customer, passengers, seats, route, fare and actual payment status (0.0375ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ admin cancellation shares transactional rules, preserves history and releases seats (0.031875ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ admin can cancel a guest booking; departed bookings and cancellation rollback remain protected (0.03175ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ all admin POST actions reject missing CSRF tokens without mutation (0.03ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ booked legacy demo aircraft expand without changing seats and fill to 75 percent once (1.100959ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ aircraft import creates verified inventory, rejects duplicates and locks the configuration (0.090292ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ mixed-cabin fares are saved per passenger and survive fare changes and cancellation (0.065916ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ price changes require a new quote while completed booking retries preserve the paid fare (0.051958ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ ANA premium economy receives its own price and guests are assigned standard economy (0.056958ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ one-click demo departure is bookable and concurrent retries reuse it (0.046084ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+✔ published aircraft templates match class counts and never duplicate seats (4.395167ms)
+✔ imported cabin rendering preserves both aisles, gaps and each database seat ID (85.693125ms)
+✔ template validation rejects mismatched capacity and duplicate seat labels (0.670125ms)
+✔ cabin pricing uses integer cents for economy, premium economy, business and first (2.841667ms)
+✔ fare quotes bind prices to a session, ignore occupancy and reject token substitution (10.157375ms)
+﹣ registration normalizes email, hashes the password and ignores a submitted admin role (0.994958ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ duplicate normalized email is rejected without changing the existing user (0.065125ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ required fields, malformed emails and password confirmation are validated without reflecting passwords (0.052416ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ login verifies bcrypt, regenerates the session and redirects to the account (0.05075ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ wrong password, missing account, empty fields and SQL-like inputs reject login (0.070667ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ logout destroys the session, clears the cookie, and invalidates a copied cookie (0.047167ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ anonymous account and owned-booking requests redirect to login (0.055666ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ account shows only owned bookings including cancelled history and never password hashes (0.041542ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ customers cannot access another owner via account, legacy lookup or legacy confirmation (0.069208ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ authenticated form bookings use session ownership and ignore forged owner/email values (0.100417ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ customer admin access is forbidden; promoted admin has the dashboard and link (0.055458ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ anonymous admin access redirects and logged-out navigation offers login/register (0.042917ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ missing, invalid and Unicode form tokens reject state-changing requests (0.034791ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ sessions expire and forged cookie signatures do not authenticate (0.029375ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ HTTPS cookies are Secure and production rejects a missing signing secret (0.038417ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ a saved session survives reopening its MySQL store with the same signing secret (0.048209ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ concurrent guest retries create one complete booking and reject changed payloads (0.897709ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ failed booking rolls back its retry key so the same request can succeed later (0.065708ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ authenticated HTTP booking retries return the original confirmation (0.059ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ recovery codes are hashed, expire, are single use and revoke old sessions (0.052292ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ admin changes and cancellations record actors; audit failure rolls back the change (0.055667ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ additive upgrade and repeat startup preserve existing reservations (0.044875ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+✔ booking tokens reject tampering and use by another session (3.559ms)
+✔ guest forms collect all travelers and label flight times UTC without JavaScript (69.0165ms)
+✔ guest forms reject incomplete companions and repeated contact fields before writes (38.065541ms)
+✔ recovery page is accessible and invalid codes never reach the database (5.819458ms)
+✔ public recovery requests share the authentication abuse limit (40.638334ms)
+✔ individual passenger validation rejects impossible dates and malformed names (0.325333ms)
+✔ password changes invalidate stale sessions even if a concurrent request restores an old session (5.384416ms)
+✔ cabin sorts row numbers naturally, keeps aisle positions and preserves absent seats (5.2335ms)
+✔ six-across cabins use a center aisle and unsupported labels use the inventory fallback (0.30725ms)
+✔ cabin template renders each inventory seat once with accessible occupied state (5.707333ms)
+﹣ traveler count renders exactly the matching number of passenger fieldsets (1.754375ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ passenger step validates individual fields and creates no booking before seat confirmation (0.105708ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ malformed passengers, count mismatches and missing required fields are rejected (0.060541ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ seat page uses only the assigned aircraft and clearly marks occupied seats (0.058292ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ multiple passengers receive requested seats, complete details, fare and one simulated payment (0.073208ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ manual confirmation shows all names, assigned seat numbers, fare and payment status (0.049708ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ duplicate requested seats are rejected and passenger details survive reselection (0.060708ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ invalid, missing and wrong-aircraft seat IDs are rejected (0.0435ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ one occupied seat in a multi-passenger request rolls back the entire attempted booking (0.07725ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ seat availability is rechecked after a different user books between the two steps (0.106542ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ payment failure after manual allocations leaves no partial booking (0.061208ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ cancellation confirmation GET changes nothing; POST releases seats and retains all history (0.05525ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ second cancellation is rejected with no history changes (3.102875ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ cancellation requires both a CSRF token and explicit confirmation (0.33ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ another customer, even an admin using customer routes, cannot view or cancel an owned booking (0.2105ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ anonymous callers cannot cancel or use the authenticated passenger step (0.126458ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ departed bookings cannot be cancelled and have no cancel action (0.100041ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ refund failure rolls back the customer cancellation completely (0.106792ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ MySQL initializes all tables, trigger safeguards, and version marker (1.550541ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ concurrent bookings for one selected seat produce one complete reservation (0.149917ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ failed payment rolls back every booking row (0.085375ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ direct cancellation releases seats, refunds payment, and retains immutable history (0.332458ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ SQLite import retains cancelled history and IDs and rejects a populated destination (0.125375ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+✔ demo departures use tomorrow in UTC with correct month and year rollover (6.416709ms)
+﹣ search rejects invalid and past dates and same-airport routes with understandable errors (1.889542ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ malformed URLs and oversized forms produce friendly 400/413 pages without internal details (0.089958ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ unexpected booking faults return sanitized 500 pages and safe server diagnostics (0.077167ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ private project files are never served and unsupported POST bodies fail safely (0.053625ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ registration and guest booking reject malformed email dots and domain labels (0.061125ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ guest booking rejects repeated fields and control characters without creating records (0.047625ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+✔ mobile endpoints require a session, rotate CSRF on login and reject missing CSRF (28.337167ms)
+✔ mobile seat maps expose occupancy and booking submits server-bound fare and user identity (5.855875ms)
+✔ mobile booking details enforce ownership and cancellation requires explicit confirmation (4.24975ms)
+✔ MySQL options decode URL credentials and keep safe driver defaults (1.451ms)
+✔ transaction statements and nested operations share one connection until commit (3.228375ms)
+✔ a failed operation rolls back and releases its connection without committing (0.371916ms)
+✔ concurrent transactions never borrow each other’s connections (4.993667ms)
+✔ schema initialization scope pins its connection without starting a transaction (0.302333ms)
+﹣ existing search, booking, lookup and confirmation work through the full middleware pipeline (0.835459ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+✔ rate limiting blocks repeated attempts, isolates addresses and expires (1.095042ms)
+✔ limiter bounds memory without evicting active blocked addresses (0.131209ms)
+✔ confirmation print action opens the browser print dialog only on activation (2.238916ms)
+﹣ SQL demo seed can run twice without duplicate seats or departures and keeps existing data (0.075875ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+﹣ demo schedule extension preserves departures, cadence and fares and is repeatable (1.299625ms) # Set MYSQL_TEST_URL to run MySQL integration tests.
+✔ seat map assigns distinct seats, marks selected passengers, and rejects a duplicate click (17.749375ms)
+✔ native dropdown changes disable duplicate options and free seats when a choice is cleared (1.0695ms)
+✔ seat selector prevents a duplicate submission and announces corrective feedback (0.656083ms)
+✔ seat prices update the group total and accessible seat labels (0.8525ms)
+ℹ tests 110
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 79
+ℹ todo 0
+ℹ duration_ms 475.80875
