@@ -21,7 +21,7 @@ A fresh temporary npm ci --offline attempt failed because wrappy was missing fro
 
 Run npm run submission:package to create dist/Northstar-Air-Submission.zip. ZIP validation checks the required five reports, source, SQL files and logs, verifies SHA256SUMS.txt, and rejects .env, databases, node_modules, Git metadata, Xcode build/user output and nested archives. Actual ZIP verification output is saved as package-check.txt after generation.
 
-The existing alpha, beta and production tags remain unchanged. The final completion commit and a dated submission tag identify later refinements; they must not be represented as existing in the historical production snapshot. Repository publication is separate from local source preparation.
+The existing alpha, beta and production tags remain unchanged. The local completion commit identifies later refinements; they must not be represented as existing in the historical production snapshot. No new release tag has been created while final MySQL verification is pending. The completion commit is saved locally in github-ready/airline-reservation. A command-line push failed because the sandbox could not resolve github.com. The connected GitHub read confirmed main still points to the earlier 1d2e8af snapshot; final source publication remains pending verification.
 
 ## After recording
 
