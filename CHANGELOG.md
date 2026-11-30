@@ -1,5 +1,9 @@
 # Northstar Air change log
 
+## Final presentation links — November 30, 2026
+
+- Added the completed YouTube presentation to README.md and Links.txt and regenerated the final submission package.
+
 ## Final classroom refinements — November 17, 2026
 
 These changes follow the existing production tag; that historical tag has not been moved.

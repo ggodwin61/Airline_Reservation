@@ -140,13 +140,15 @@ The native SwiftUI client is in `ios/`. See [iPhone setup](ios/README.md) for Xc
 
 ## Final classroom submission
 
+Watch the [final project presentation and demonstration](https://youtu.be/Gh5U-NGfpsY). Repository and video URLs are also included in [Links.txt](Links.txt).
+
 All five stage reports are included. Problem_Definition.docx and Problem_Analysis.docx are unchanged copies of the submitted originals. The final assignment does not require public application hosting or migration of old SQLite data. See [recording guide](docs/recording-guide.md) for the video sequence and final commands.
 
 Confirmed and cancelled reservation pages now include **Print / save confirmation**. The print layout preserves reference, traveler seats, original fare and simulated payment/refund status while hiding navigation and action buttons. Use the browser Print dialog to print or save a PDF.
 
 The optional **seed.sql** supplies a small fictional Atlanta–Dallas route with three upcoming departures. Initialize the schema by starting the application once, stop it, then import with `mysql -u airline -p airline_reservation < seed.sql`. Normal startup already provides richer demo inventory; importing the SQL seed is optional. The SQL seed is repeatable and does not replace customer data. Register your own local accounts and use the documented admin promotion command; no passwords are distributed.
 
-Run `npm run submission:package` to create `dist/Northstar-Air-Submission.zip`. The package contains runnable source, rendered-HTML EJS templates, all schema files, seed.sql, five reports, test evidence, development/change logs, recording notes and SHA256SUMS.txt. It excludes secrets, local databases, dependencies, Git metadata and Xcode build/user files. The script uses the ZIP utility included with macOS. Add the real YouTube URL to Links.txt after recording, update the separate resume, and regenerate the ZIP before submission.
+Run `npm run submission:package` to create `dist/Northstar-Air-Submission.zip`. The package contains runnable source, rendered-HTML EJS templates, all schema files, seed.sql, five reports, test evidence, development/change logs, recording notes and SHA256SUMS.txt. It excludes secrets, local databases, dependencies, Git metadata and Xcode build/user files. The script uses the ZIP utility included with macOS. The final YouTube URL is included in Links.txt. Include both project links in the separate resume before submission.
 
 Version history and the three final refinements are recorded in [CHANGELOG.md](CHANGELOG.md). The historical alpha, beta and production tags are preserved. See [Codex development log](CODEX_DEVELOPMENT_LOG.md) for available prompts, generated changes, errors, corrections and validation evidence. Existing screenshots/wireframes and the interface inventory are included in Solution_Synthesis.docx.
 
